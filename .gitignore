@@ -1,0 +1,47 @@
+# Python / Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Datasets, Checkpoints, Outputs, Logs
+data/
+checkpoints/
+outputs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.npz
+
+# Marimo / Jupyter
+notebooks/__marimo__/
+.ipynb_checkpoints/
+
+# Secrets & Local Config
+.env
+.env.*
+*.key
+*.pem
+
+# LaTeX build artifacts (keep source & final Report.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -80,29 +80,32 @@ Dùng để TV1, TV2, TV3 kiểm tra nhanh pipeline từ đầu đến cuối tr
 
 ---
 
-## 4. Hợp đồng bàn giao cho TV2 và TV3
+## 4. Hợp đồng bàn giao giữa các thành viên
 
-### 4.1. Đầu vào/đầu ra kỳ vọng từ TV2 (`VADE-04` — Loader và Metrics)
+- **TV1 — Lý Huỳnh Minh Đăng (`24127272`):** Giao thức (`#1`), đặc tả mô hình (`#2`), repo & môi trường (`#3`), mô hình VaDE (`#6`), Ablation (`#9`).
+- **TV2 — Trần Minh Tiến (`24127130`):** Data loader & metrics (`#4`), marimo mẫu & W&B (`#5`), Benchmark MNIST Bảng 2 (`#7`).
+- **TV3 — Trương Lê Trung Hiếu (`24127169`):** Tiếp nhận toàn bộ hạ tầng, loader, metrics, mô hình VaDE và checkpoint `K=10` từ Đăng & Tiến để chạy Hình 6 (`#8`), Fashion-MNIST (`#10`), ghép báo cáo (`#11`) và nộp bài (`#12`).
 
-- **Module dữ liệu** (ví dụ `src/data.py`):
+### 4.1. Đầu vào/đầu ra kỳ vọng từ Tiến — TV2 (`#4`, `#5` — Loader, Metrics, W&B)
+
+- **Module dữ liệu** (`src/vade/data.py`):
   - `load_mnist(mode: Literal["smoke", "full"], data_dir: str, seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
+  - `load_fashion_mnist(mode: Literal["smoke", "full"], data_dir: str, seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
   - Trả về `X` dạng `float32`, shape `(2000, 784)` với `smoke` hoặc `(70000, 784)` với `full`, giá trị nằm trong `[0.0, 1.0]`.
   - Trả về `y` dạng `int64`, shape `(N,)` — chỉ truyền vào bước đánh giá.
-- **Module độ đo** (ví dụ `src/metrics.py`):
+- **Module độ đo** (`src/vade/metrics.py`):
   - `clustering_accuracy(y_true, y_pred) -> float` (trả về trong `[0.0, 1.0]`; kiểm thử bắt buộc: hoán vị ngẫu nhiên nhãn cụm không làm thay đổi ACC).
   - `evaluate_clustering(y_true, y_pred) -> dict[str, float]` trả về `{"acc": ..., "nmi": ..., "ari": ...}`.
+- **Khung W&B & marimo** (`#5`):
+  - Mỗi run W&B bắt buộc log tối thiểu: `experiment`, `dataset`, `mode`, `model`, `k_clusters`, `latent_dim`, `seed`, `batch_size`, `pretrain_epochs`, `vade_epochs`, `lr`, `device`, cùng metrics cuối `acc`, `nmi`, `ari`, `final_elbo`.
+  - Đường cong theo epoch log các khóa chuẩn: `epoch`, `elbo`, `recon_loss`, `kl_loss`, `active_clusters` (và `eval_acc` chỉ để theo dõi kiểu Hình 2, **không** dùng để chọn checkpoint).
 
-### 4.2. Đầu vào/đầu ra kỳ vọng từ TV3 (`VADE-03`, `VADE-05` — Repo, Marimo và W&B)
+### 4.2. Đầu ra Đăng — TV1 bàn giao ở Phase 1–2 (`#3`, `#6` — Hạ tầng & Mô hình VaDE)
 
-- Cấu trúc thư mục thống nhất: `src/`, `notebooks/`, `docs/`, `paper/`, `configs/` (nếu cần), và loại trừ `data/`, `checkpoints/`, `wandb/` trong `.gitignore`.
-- Mỗi run W&B bắt buộc log tối thiểu các trường cấu hình: `experiment`, `dataset`, `mode`, `model`, `k_clusters`, `latent_dim`, `seed`, `batch_size`, `pretrain_epochs`, `vade_epochs`, `lr`, `device`, cùng metrics cuối `acc`, `nmi`, `ari`, `final_elbo`.
-- Đường cong theo epoch log các khóa chuẩn: `epoch`, `elbo`, `recon_loss`, `kl_loss`, `active_clusters` (và `eval_acc` nếu theo dõi tiến trình hội tụ kiểu Hình 2, lưu ý không dùng `eval_acc` để chọn checkpoint).
-
-### 4.3. Đầu ra TV1 sẽ bàn giao ở Phase 2 (`VADE-06`)
-
-- Module mô hình `src/vade.py` có docstring đầy đủ, hỗ trợ:
+- Môi trường chuẩn `uv` (`pyproject.toml`, `.gitignore`, `README.md`, khung `src/vade/`, `notebooks/`, `tests/`).
+- Module mô hình trong `src/vade/` có docstring đầy đủ, hỗ trợ:
   - `pretrain_ae(...)`
   - `init_gmm_params(...)`
   - `fit_vade(...)`
   - `predict_proba(x) -> Tensor[B, K]` và `predict(x) -> Tensor[B]` (dùng trung bình $\tilde{\mu}$ xác định để đảm bảo tái lập khi đánh giá).
-- Checkpoint chuẩn `.pt` chứa `state_dict` + `config` + `seed` + `best_elbo` để TV2 (Notebook 01, 04) và TV3 (Notebook 02) nạp lại trực tiếp.
+- Checkpoint chuẩn `.pt` chứa `state_dict` + `config` + `seed` + `best_elbo` để Tiến (Notebook 01) và Hiếu (Notebook 02, Notebook 04) nạp lại trực tiếp.
