@@ -13,10 +13,10 @@
 | Vai trò | MSSV | Họ và tên | Phân công chính |
 | --- | --- | --- | --- |
 | **TV1** | `24127272` | **Lý Huỳnh Minh Đăng** | Chốt giao thức MNIST (`#1`), đặc tả VaDE & ELBO (`#2`), dựng repo & môi trường (`#3`), tự cài đặt mô hình VaDE (`#6`), Notebook 03 — Ablation khởi tạo tâm cụm (`#9`), phần Phương pháp & Độ phức tạp trong báo cáo. |
-| **TV2** | `24127130` | **Trần Minh Tiến** | Data loader MNIST & Fashion-MNIST + bộ độ đo ACC/NMI/ARI (`#4`), notebook marimo mẫu & W&B + khung IEEE (`#5`), Notebook 01 — Benchmark Bảng 2 & đối chiếu mã tác giả (`#7`), phần Benchmark & Sai lệch tương đối. |
-| **TV3** | `24127169` | **Trương Lê Trung Hiếu** | Nhận bàn giao nền tảng từ Đăng & Tiến để chạy Notebook 02 — Tái hiện Hình 6 (`#8`) và Notebook 04 — Fashion-MNIST (`#10`); chủ trì tổng hợp `Report.pdf` IEEE (`#11`), xuất bản Molab & nộp Moodle (`#12`). |
+| **TV2** | `24127130` | **Trần Minh Tiến** | Data loader MNIST & Fashion-MNIST, bộ độ đo ACC/NMI/ARI & GMM thử (`#4`), helper W&B & notebook marimo mẫu (`#5`), Notebook 01 — Benchmark Bảng 2 & đối chiếu mã tác giả (`#7`), phần Benchmark & Sai lệch tương đối trong báo cáo. |
+| **TV3** | `24127169` | **Trương Lê Trung Hiếu** | Nhận bàn giao nền tảng từ Đăng & Tiến để chạy Notebook 02 — Tái hiện Hình 6 (`#8`) và Notebook 04 — Fashion-MNIST (`#10`); dựng khung IEEE, chủ trì tổng hợp `Report.pdf` (`#11`), xuất bản Molab & nộp Moodle (`#12`). |
 
-Xem chi tiết kế hoạch 4 tuần tại [Ke_hoach_do_an_VaDE.md](Ke_hoach_do_an_VaDE.md) và bảng theo dõi công việc tại [Task_va_issue_VaDE.md](Task_va_issue_VaDE.md).
+Xem chi tiết kế hoạch 4 tuần tại [Ke_hoach_do_an_VaDE.md](Ke_hoach_do_an_VaDE.md), bảng theo dõi công việc tại [Task_va_issue_VaDE.md](Task_va_issue_VaDE.md), và quy trình bàn giao PR/nhánh tại [docs/handoff.md](docs/handoff.md).
 
 ---
 
@@ -25,6 +25,7 @@ Xem chi tiết kế hoạch 4 tuần tại [Ke_hoach_do_an_VaDE.md](Ke_hoach_do_
 ```text
 CSC14004-group4-vade-clustering/
 ├── docs/
+│   ├── handoff.md               # Quy trình Git/PR, định dạng checkpoint & phiếu bàn giao theo chặng
 │   ├── mnist_protocol.md        # Giao thức chạy thử, benchmark 70k ảnh & hợp đồng bàn giao
 │   └── vade_method.md           # Đặc tả kiến trúc VaDE, ELBO dạng đóng, 3 bước huấn luyện & sanity checks
 ├── notebooks/                   # Các notebook marimo cho 4 thực nghiệm chính
