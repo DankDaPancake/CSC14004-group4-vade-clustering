@@ -89,14 +89,18 @@ Dùng để TV1, TV2, TV3 kiểm tra nhanh pipeline từ đầu đến cuối tr
 ### 4.1. Đầu vào/đầu ra kỳ vọng từ Tiến — TV2 (`#4`, `#5` — Loader, Metrics, W&B)
 
 - **Module dữ liệu** (`src/vade/data.py`):
-  - `load_mnist(mode: Literal["smoke", "full"], data_dir: str, seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
-  - `load_fashion_mnist(mode: Literal["smoke", "full"], data_dir: str, seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
+  - `load_mnist(mode: Literal["smoke", "full"], data_dir: str = "data", seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
+  - `load_fashion_mnist(mode: Literal["smoke", "full"], data_dir: str = "data", seed: int = 42) -> tuple[torch.Tensor, torch.Tensor]`
+  - `make_dataloader(X: torch.Tensor, batch_size: int = 100, shuffle: bool = True, seed: int = 42) -> DataLoader` (chỉ đưa ảnh `X` vào batch huấn luyện, không truyền nhãn `y`).
   - Trả về `X` dạng `float32`, shape `(2000, 784)` với `smoke` hoặc `(70000, 784)` với `full`, giá trị nằm trong `[0.0, 1.0]`.
   - Trả về `y` dạng `int64`, shape `(N,)` — chỉ truyền vào bước đánh giá.
-- **Module độ đo** (`src/vade/metrics.py`):
+- **Module độ đo & baseline** (`src/vade/metrics.py`, `src/vade/baselines.py`):
   - `clustering_accuracy(y_true, y_pred) -> float` (trả về trong `[0.0, 1.0]`; kiểm thử bắt buộc: hoán vị ngẫu nhiên nhãn cụm không làm thay đổi ACC).
   - `evaluate_clustering(y_true, y_pred) -> dict[str, float]` trả về `{"acc": ..., "nmi": ..., "ari": ...}`.
-- **Khung W&B & marimo** (`#5`):
+  - `relative_error_pct(measured: float, reference: float) -> float` và `count_active_clusters(y_pred) -> int`.
+  - `run_gmm_baseline(X, n_clusters: int = 10, covariance_type: str = "diag", n_init: int = 3, seed: int = 42)`.
+- **Khung W&B & marimo** (`#5` — `src/vade/tracking.py`, `notebooks/00_smoke_template.py`):
+  - Helper `init_wandb_run`, `log_epoch_metrics`, `log_final_metrics` (hỗ trợ `mode="disabled"`/`"offline"` khi chạy thử cục bộ) và hỗ trợ upload/download checkpoint Artifact.
   - Mỗi run W&B bắt buộc log tối thiểu: `experiment`, `dataset`, `mode`, `model`, `k_clusters`, `latent_dim`, `seed`, `batch_size`, `pretrain_epochs`, `vade_epochs`, `lr`, `device`, cùng metrics cuối `acc`, `nmi`, `ari`, `final_elbo`.
   - Đường cong theo epoch log các khóa chuẩn: `epoch`, `elbo`, `recon_loss`, `kl_loss`, `active_clusters` (và `eval_acc` chỉ để theo dõi kiểu Hình 2, **không** dùng để chọn checkpoint).
 
