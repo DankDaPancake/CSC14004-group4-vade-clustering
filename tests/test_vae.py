@@ -1,16 +1,14 @@
 import numpy as np
-import pytest
 import torch
 
-from vade.vae import VAE, AutoEncoder, embed, train
+from vade.vae import VAE, embed, train
 
 
-@pytest.mark.parametrize("cls", [AutoEncoder, VAE])
-def test_train_reduces_loss_and_embeds(cls):
+def test_train_reduces_loss_and_embeds():
     torch.manual_seed(0)
     X = (torch.rand(300, 784) > 0.7).float()
     history = []
-    model = train(cls(), X, epochs=3, batch_size=50, on_epoch=lambda e, m: history.append(m))
+    model = train(VAE(), X, epochs=3, batch_size=50, on_epoch=lambda e, m: history.append(m))
     assert history[-1]["loss"] < history[0]["loss"]
     Z = embed(model, X)
     assert Z.shape == (300, 10) and np.isfinite(Z).all()

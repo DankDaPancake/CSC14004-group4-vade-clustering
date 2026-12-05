@@ -8,6 +8,7 @@ app = marimo.App(width="medium")
 def _():
     import json
     import os
+    import subprocess
     import time
     from pathlib import Path
 
@@ -19,15 +20,16 @@ def _():
     from vade.data import load_mnist
     from vade.metrics import count_active_clusters, evaluate_clustering, relative_error_pct
     from vade.tracking import init_wandb_run, log_epoch_metrics, log_final_metrics
-    from vade.vae import VAE, AutoEncoder, embed, train
+    from vade.training import fit_vade, save_checkpoint
+    from vade.vae import VAE, embed, train
 
     return (
         VAE,
-        AutoEncoder,
         Path,
         count_active_clusters,
         embed,
         evaluate_clustering,
+        fit_vade,
         init_wandb_run,
         json,
         load_mnist,
@@ -38,6 +40,8 @@ def _():
         os,
         relative_error_pct,
         run_gmm_baseline,
+        save_checkpoint,
+        subprocess,
         time,
         torch,
         train,
@@ -60,9 +64,9 @@ def _(mo):
         | Phương pháp | Cách làm |
         | --- | --- |
         | GMM | `GaussianMixture(K, diag)` trực tiếp trên 784 pixel |
-        | AE+GMM | AE `784-500-500-2000-10` (BCE, Adam `1e-3`) → GMM `diag, n_init=20` trên latent |
+        | AE+GMM | AE pretrain của chính `fit_vade` (#6) → GMM `diag, n_init=20` trên latent (cùng AE mà VaDE dùng để khởi tạo) |
         | VAE+GMM | VAE cùng kiến trúc, prior $\mathcal{N}(0, I)$, Bernoulli decoder → GMM trên $\tilde{\mu}$ |
-        | VaDE | Mô hình và checkpoint `K=10` từ `#6` (Đăng) |
+        | VaDE | `vade.training.fit_vade` (#6), cấu hình `configs/mnist_vade_<mode>.json`, chọn checkpoint theo ELBO, đánh giá với $z = \tilde{\mu}$ |
 
         **Cấu hình chạy** qua biến môi trường: `VADE_BENCH_MODE` (`full` mặc định | `smoke`),
         `VADE_SEEDS` (mặc định `42,123,2026`), `WANDB_MODE` (`offline` mặc định | `online`).
@@ -74,7 +78,7 @@ def _(mo):
 
 
 @app.cell
-def _(Path, os, torch):
+def _(Path, json, os, torch):
     MODE = os.environ.get("VADE_BENCH_MODE", "full")
     SEEDS = [int(s) for s in os.environ.get("VADE_SEEDS", "42,123,2026").split(",")]
     WANDB_MODE = os.environ.get("WANDB_MODE", "offline")
@@ -90,6 +94,8 @@ def _(Path, os, torch):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     Path("checkpoints").mkdir(exist_ok=True)
     PAPER_ACC = {"GMM": 53.73, "AE+GMM": 82.18, "VAE+GMM": 72.94, "VaDE": 94.46}
+    # Dùng chung cấu hình VaDE với #6; chỉ ghi đè seed và device theo từng run.
+    VADE_CONFIG = json.loads(Path(f"configs/mnist_vade_{MODE}.json").read_text(encoding="utf-8"))
     print(f"mode={MODE} seeds={SEEDS} device={DEVICE} wandb={WANDB_MODE}")
     return (
         BATCH,
@@ -104,6 +110,7 @@ def _(Path, os, torch):
         PAPER_ACC,
         PRETRAIN_EPOCHS,
         SEEDS,
+        VADE_CONFIG,
         WANDB_MODE,
     )
 
@@ -127,18 +134,21 @@ def _(
     MODE,
     OUT_DIR,
     PRETRAIN_EPOCHS,
+    VADE_CONFIG,
     VAE,
     WANDB_MODE,
-    AutoEncoder,
     X,
     count_active_clusters,
     embed,
     evaluate_clustering,
+    fit_vade,
     init_wandb_run,
     json,
     log_epoch_metrics,
     log_final_metrics,
     run_gmm_baseline,
+    save_checkpoint,
+    subprocess,
     time,
     torch,
     train,
@@ -170,7 +180,7 @@ def _(
         )
         t0 = time.time()
         if is_deep:
-            model = AutoEncoder(latent_dim=LATENT) if method == "AE+GMM" else VAE(latent_dim=LATENT)
+            model = VAE(latent_dim=LATENT)
             train(
                 model, X, PRETRAIN_EPOCHS, lr=LR, batch_size=BATCH, seed=seed, device=DEVICE,
                 on_epoch=lambda e, m: log_epoch_metrics(run, e, **m),
@@ -198,28 +208,80 @@ def _(
         cache.write_text(json.dumps(result, indent=2))
         return result
 
-    return (run_method,)
+    def _cache(method: str, seed: int):
+        return OUT_DIR / f"{method.replace('+', '_').lower()}_seed{seed}.json"
+
+    def _result(method, seed, y_pred, t0, run, **extra) -> dict:
+        result = {
+            "method": method,
+            "seed": seed,
+            **evaluate_clustering(y, y_pred),
+            "active_clusters": count_active_clusters(y_pred),
+            "seconds": round(time.time() - t0, 1),
+            "wandb_url": run.url if WANDB_MODE == "online" else None,
+            **extra,
+        }
+        log_final_metrics(
+            run,
+            {k: result[k] for k in ("acc", "nmi", "ari", "active_clusters")}
+            | {"final_elbo": extra.get("final_elbo")},
+        )
+        run.finish()
+        _cache(method, seed).write_text(json.dumps(result, indent=2))
+        return result
+
+    def run_vade(seed: int) -> list[dict]:
+        """Một lần ``fit_vade`` cho ra cả VaDE và AE+GMM (GMM trên chính AE đã pretrain)."""
+        caches = [_cache(m, seed) for m in ("AE+GMM", "VaDE")]
+        if all(c.exists() for c in caches):
+            return [json.loads(c.read_text()) for c in caches]
+        cfg = {**VADE_CONFIG, "seed": seed, "device": DEVICE, "experiment": "01_mnist_benchmark"}
+        tags = ["table2", MODE]
+        t0 = time.time()
+        run = init_wandb_run(
+            {**cfg, "k_clusters": cfg["n_clusters"]},
+            mode=WANDB_MODE,
+            name=f"01_vade_seed{seed}",
+            tags=tags,
+        )
+        model, ae, summary = fit_vade(X, cfg, on_epoch=lambda e, **m: log_epoch_metrics(run, e, **m))
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        ckpt_dir = f"checkpoints/{MODE}"
+        save_checkpoint(
+            f"{ckpt_dir}/mnist_vade_k{cfg['n_clusters']}_seed{seed}.pt",
+            model,
+            cfg,
+            summary["best_elbo"],
+            commit,
+        )
+        save_checkpoint(f"{ckpt_dir}/mnist_ae_seed{seed}.pt", ae, cfg, None, commit)
+        batches = X.split(cfg["batch_size"])
+        with torch.no_grad():
+            vade_pred = torch.cat([model.predict(x.to(DEVICE)).cpu() for x in batches])
+            Z = torch.cat([ae.encode(x.to(DEVICE)).cpu() for x in batches])
+        vade = _result("VaDE", seed, vade_pred, t0, run, final_elbo=summary["best_elbo"])
+
+        t1 = time.time()
+        ae_cfg = {
+            **cfg,
+            "model": "ae_gmm",
+            "k_clusters": cfg["n_clusters"],
+            "vade_epochs": 0,
+            "lr": cfg["pretrain_lr"],
+            "ae_from": f"01_vade_seed{seed}",
+        }
+        ae_run = init_wandb_run(ae_cfg, mode=WANDB_MODE, name=f"01_ae_gmm_seed{seed}", tags=tags)
+        ae_pred, _ = run_gmm_baseline(Z, n_clusters=cfg["n_clusters"], n_init=cfg["gmm_n_init"], seed=seed)
+        return [_result("AE+GMM", seed, ae_pred, t1, ae_run), vade]
+
+    return run_method, run_vade
 
 
 @app.cell
-def _(SEEDS, run_method):
-    results = [run_method(m, s) for m in ("GMM", "AE+GMM", "VAE+GMM") for s in SEEDS]
+def _(SEEDS, run_method, run_vade):
+    results = [run_method(m, s) for m in ("GMM", "VAE+GMM") for s in SEEDS]
+    results += [r for s in SEEDS for r in run_vade(s)]
     return (results,)
-
-
-@app.cell
-def _(mo):
-    mo.md(
-        r"""
-        ## VaDE (chờ `#6`)
-
-        Mô hình VaDE và checkpoint `checkpoints/mnist_vade_k10_seed<seed>.pt` do Đăng bàn giao ở
-        `#6` chưa có trên `main`. Khi `#6` merge, thêm VaDE vào `run_method` bằng API
-        `fit_vade(...)` / `predict(x)` (đánh giá với $z = \tilde{\mu}$, chọn checkpoint theo ELBO cao
-        nhất) và log `final_elbo`. Đến lúc đó, hàng VaDE trong bảng dưới để trống.
-        """
-    )
-    return
 
 
 @app.cell
@@ -232,7 +294,7 @@ def _(PAPER_ACC, SEEDS, mo, np, relative_error_pct, results):
     for _m in ("GMM", "AE+GMM", "VAE+GMM", "VaDE"):
         _rs = [r for r in results if r["method"] == _m]
         if not _rs:
-            _rows.append(f"| {_m} | — | — | — | {PAPER_ACC[_m]:.2f} | — | chờ `#6` |")
+            _rows.append(f"| {_m} | — | — | — | {PAPER_ACC[_m]:.2f} | — | chưa chạy |")
             continue
         _acc = np.mean([r["acc"] for r in _rs]) * 100
         _links = ", ".join(
@@ -265,6 +327,21 @@ def _(PAPER_ACC, SEEDS, mo, np, relative_error_pct, results):
 
 @app.cell
 def _(mo, results):
+    # Giao thức paper (§4.3): chọn lần chạy có hàm mục tiêu tốt nhất, không nhìn nhãn.
+    _vade = [r for r in results if r["method"] == "VaDE"]
+    _best = max(_vade, key=lambda r: r["final_elbo"]) if _vade else None
+    mo.md(
+        f"**Chọn theo ELBO như paper:** seed `{_best['seed']}` có ELBO tốt nhất "
+        f"({_best['final_elbo']:.2f}) → ACC {_best['acc'] * 100:.2f}%. "
+        "ELBO giữa các seed chênh rất ít nên chọn theo ELBO không bảo đảm ACC cao nhất."
+        if _best
+        else ""
+    )
+    return
+
+
+@app.cell
+def _(mo, results):
     mo.ui.table(results, label="Kết quả chi tiết từng seed")
     return
 
@@ -281,10 +358,14 @@ def _(mo):
         - **GMM trên pixel.** GMM `diag` trên 784 chiều rất nhạy với khởi tạo và các pixel gần như
           hằng số ở viền ảnh (phương sai chỉ còn `reg_covar`); paper không nêu cấu hình GMM.
         - **AE+GMM.** Paper dùng Stacked AE pretrain kiểu DEC; nhóm huấn luyện AE end-to-end
-          50 epoch với BCE. Chất lượng latent phụ thuộc mạnh vào bước pretrain này.
+          50 epoch với BCE (bên trong `fit_vade`). AE+GMM chính là điểm xuất phát của VaDE nên
+          chất lượng pretrain này đặt "sàn" cho VaDE.
         - **VAE+GMM.** Prior $\mathcal{N}(0, I)$ ép các cụm chồng lên nhau trong latent nên GMM
           tách cụm kém hơn AE+GMM — đúng xu hướng của paper (72,94% < 82,18%).
-        - **VaDE.** Đối chiếu với 94,46% sẽ được bổ sung khi `#6` hoàn tất.
+        - **VaDE.** So sánh VaDE với AE+GMM cùng seed cho thấy phần cải thiện do tối ưu ELBO.
+          Khoảng cách còn lại tới 94,46% nhiều khả năng do (1) AE pretrain yếu hơn SAE có sẵn của
+          tác giả (thể hiện qua khoảng cách AE+GMM) và (2) ngân sách 100 epoch so với 3000 epoch
+          trong mã tác giả. Nhóm chọn checkpoint theo ELBO, không nhìn nhãn.
 
         ## Đối chiếu mã tác giả ([slim1017/VaDE](https://github.com/slim1017/VaDE))
 
@@ -303,11 +384,11 @@ def _(mo):
         | Tham số $\pi$ | Học trực tiếp (không qua softmax) | `pi_logits` + softmax |
         | Optimizer | Adam `lr=0.002`, `epsilon=1e-4` cho mạng và GMM | Adam `lr=2e-3` |
         | Giảm lr | ×0,9 mỗi 10 epoch, sàn `0.0002` | `StepLR(10, 0.9)` (không có sàn) |
-        | Số epoch VaDE | **3000** | 100–300 |
+        | Số epoch VaDE | **3000** | 100 |
         | Theo dõi | In ACC dùng nhãn thật mỗi epoch | ACC chỉ để theo dõi, chọn checkpoint theo ELBO |
 
         Hai khác biệt dễ ảnh hưởng nhất đến ACC là **AE pretrain có sẵn** (chất lượng khởi tạo) và
-        **ngân sách 3000 epoch** so với 100–300 epoch của nhóm.
+        **ngân sách 3000 epoch** so với 100 epoch của nhóm.
         """
     )
     return

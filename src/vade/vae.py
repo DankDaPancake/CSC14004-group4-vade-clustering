@@ -1,8 +1,10 @@
-"""Baseline AE+GMM và VAE+GMM cho Bảng 2 (VADE-07).
+"""Baseline VAE+GMM cho Bảng 2 (VADE-07).
+
+AE+GMM dùng chính AE pretrain trong ``vade.training.fit_vade`` (#6) nên không cài ở đây.
 
 Kiến trúc theo docs/mnist_protocol.md §2.2: encoder ``784-500-500-2000-10``, decoder
 ``10-2000-500-500-784`` (ReLU, Sigmoid ở lớp cuối — Bernoulli). VAE dùng prior ``N(0, I)``.
-Sau huấn luyện, GMM được fit trên embedding xác định (AE: ``z``; VAE: ``mu``).
+Sau huấn luyện, GMM được fit trên embedding xác định ``mu``.
 """
 
 from __future__ import annotations
@@ -23,24 +25,6 @@ def _mlp(dims: list[int]) -> nn.Sequential:
     for a, b in pairwise(dims):
         layers += [nn.Linear(a, b), nn.ReLU()]
     return nn.Sequential(*layers)
-
-
-class AutoEncoder(nn.Module):
-    """AE đối xứng; ``encode`` trả embedding ``(B, latent_dim)``."""
-
-    def __init__(self, input_dim: int = 784, latent_dim: int = 10):
-        super().__init__()
-        self.encoder = nn.Sequential(_mlp([input_dim, *HIDDEN]), nn.Linear(HIDDEN[-1], latent_dim))
-        self.decoder = nn.Sequential(
-            _mlp([latent_dim, *HIDDEN[::-1]]), nn.Linear(HIDDEN[0], input_dim), nn.Sigmoid()
-        )
-
-    def encode(self, x: torch.Tensor) -> torch.Tensor:
-        return self.encoder(x)
-
-    def loss(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
-        recon = F.binary_cross_entropy(self.decoder(self.encode(x)), x, reduction="none").sum(1)
-        return {"loss": recon.mean(), "recon_loss": recon.mean()}
 
 
 class VAE(nn.Module):
