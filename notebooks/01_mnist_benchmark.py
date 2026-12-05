@@ -70,8 +70,9 @@ def _(mo):
 
         **Cấu hình chạy** qua biến môi trường: `VADE_BENCH_MODE` (`full` mặc định | `smoke`),
         `VADE_SEEDS` (mặc định `42,123,2026`), `WANDB_MODE` (`offline` mặc định | `online`).
-        Kết quả từng (phương pháp, seed) được lưu ở `outputs/01_mnist_benchmark/<mode>/` nên chạy
-        lại notebook không phải huấn luyện lại; xoá thư mục đó để chạy mới.
+        Kết quả từng (phương pháp, seed) được lưu dạng JSON (kèm link W&B): bản `full` ở
+        `results/01_mnist_benchmark/full/` (có trong repo, nên Run All hiển thị ngay bảng đã công bố),
+        bản `smoke` ở `outputs/01_mnist_benchmark/smoke/`. Xoá file JSON tương ứng để chạy lại.
         """
     )
     return
@@ -90,7 +91,7 @@ def _(Path, json, os, torch):
     LR = 1e-3
     GMM_PIXEL_N_INIT = 3 if MODE == "full" else 1
     GMM_LATENT_N_INIT = 20 if MODE == "full" else 3
-    OUT_DIR = Path("outputs/01_mnist_benchmark") / MODE
+    OUT_DIR = Path("results" if MODE == "full" else "outputs") / "01_mnist_benchmark" / MODE
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     Path("checkpoints").mkdir(exist_ok=True)
     PAPER_ACC = {"GMM": 53.73, "AE+GMM": 82.18, "VAE+GMM": 72.94, "VaDE": 94.46}
