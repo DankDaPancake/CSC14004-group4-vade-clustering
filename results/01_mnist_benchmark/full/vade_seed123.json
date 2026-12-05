@@ -1,0 +1,11 @@
+{
+  "method": "VaDE",
+  "seed": 123,
+  "acc": 0.8700285714285714,
+  "nmi": 0.8163958103809986,
+  "ari": 0.7607280825675282,
+  "active_clusters": 10,
+  "seconds": 935.2,
+  "wandb_url": "https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/df9ir3h7",
+  "final_elbo": -90.83483980451311
+}

@@ -1,0 +1,10 @@
+{
+  "method": "AE+GMM",
+  "seed": 2026,
+  "acc": 0.6798571428571428,
+  "nmi": 0.67289706619988,
+  "ari": 0.5571818021192881,
+  "active_clusters": 10,
+  "seconds": 11.2,
+  "wandb_url": "https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/b1x47ja7"
+}

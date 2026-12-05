@@ -1,0 +1,10 @@
+{
+  "method": "GMM",
+  "seed": 123,
+  "acc": 0.3725,
+  "nmi": 0.30056098524648905,
+  "ari": 0.18635973614006282,
+  "active_clusters": 10,
+  "seconds": 95.8,
+  "wandb_url": "https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/sqlm14ek"
+}

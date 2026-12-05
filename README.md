@@ -4,7 +4,7 @@
 
 - **Bài báo gốc:** Zhuxi Jiang, Yin Zheng, Huachun Tan, Bangsheng Tang, Hanning Zhou, *Variational Deep Embedding: An Unsupervised and Generative Approach to Clustering*, IJCAI 2017 ([PDF trong repo](paper/VaDE_IJCAI2017.pdf) · [IJCAI 2017](https://ijcai.org/proceedings/2017/0273.pdf)).
 - **Yêu cầu đồ án:** [CSC14004 Lab Book — Clustering Paper](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/).
-- **W&B Project công khai:** *(Đang cập nhật ở `#5`)*
+- **W&B Project công khai:** [`csc14004-group4-vade`](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade)
 
 ---
 
@@ -87,7 +87,9 @@ uv run python notebooks/01_mnist_benchmark.py
 
 | # | Notebook marimo | Thực nghiệm | Phụ trách | Molab công khai | W&B Run / Group | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | `notebooks/01_mnist_benchmark.py` | Tái hiện Bảng 2 trên MNIST (`K=10`) | Tiến (`24127130`) | *(Chờ Phase 2)* | *(Chờ Phase 2)* | Chờ `#6` |
+| 01 | `notebooks/01_mnist_benchmark.py` | Tái hiện Bảng 2 trên MNIST (`K=10`) | Tiến (`24127130`) | *(Chờ `#12`)* | [Tag `table2`](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade) (12 run, link từng run trong notebook) | Xong (3 seed). VaDE `K=10`: Artifact `mnist_vade_k10_seed{42,123,2026}_full`, alias `best` = seed 2026 |
+
+**Mốc `K=10` cho `#8`:** tải checkpoint VaDE bằng `download_checkpoint_artifact("tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/mnist_vade_k10_seed2026_full:best")` (trong `vade.tracking`) rồi nạp bằng `vade.training.load_vade_checkpoint(path)`. Kết quả từng seed nằm ở `results/01_mnist_benchmark/full/`.
 | 02 | `notebooks/02_mnist_cluster_count.py` | Tái hiện Hình 6 trên MNIST (`K=7, 10, 14`) | Hiếu (`24127169`) | *(Chờ Phase 3)* | *(Chờ Phase 3)* | Chờ `#6`, `#7` |
 | 03 | `notebooks/03_gmm_init_ablation.py` | Ablation khởi tạo tâm cụm GMM vs ngẫu nhiên | Đăng (`24127272`) | *(Chờ Phase 3)* | *(Chờ Phase 3)* | Chờ `#6` |
 | 04 | `notebooks/04_fashion_mnist.py` | Đánh giá dữ liệu mới Fashion-MNIST (`K=10`) | Hiếu (`24127169`) | *(Chờ Phase 3)* | *(Chờ Phase 3)* | Chờ `#4`, `#6` |

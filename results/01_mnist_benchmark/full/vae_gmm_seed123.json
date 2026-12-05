@@ -1,0 +1,10 @@
+{
+  "method": "VAE+GMM",
+  "seed": 123,
+  "acc": 0.5112,
+  "nmi": 0.43235035676204253,
+  "ari": 0.2984666860785409,
+  "active_clusters": 10,
+  "seconds": 205.2,
+  "wandb_url": "https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/tuctlu4w"
+}
