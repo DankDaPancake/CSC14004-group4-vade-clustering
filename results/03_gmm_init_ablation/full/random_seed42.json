@@ -1,0 +1,758 @@
+{
+  "config": {
+    "experiment": "03_gmm_init_ablation",
+    "dataset": "mnist",
+    "mode": "full",
+    "model": "vade",
+    "input_dim": 784,
+    "latent_dim": 10,
+    "n_clusters": 10,
+    "seed": 42,
+    "batch_size": 100,
+    "pretrain_epochs": 50,
+    "vade_epochs": 100,
+    "pretrain_lr": 0.001,
+    "lr": 0.002,
+    "gmm_n_init": 20,
+    "k_clusters": 10,
+    "device": "cuda",
+    "git_commit": "f291c37e4ad59fe642a036d0f81ee429b54a6aeb",
+    "ae_checkpoint": {
+      "file": "checkpoints\\full\\mnist_ae_seed42.pt",
+      "sha256": "2d08732f43ebd2b0e5dc4cf1cd1ee0c1222e8e6c7ade04e1c58f21a6b87015d4",
+      "git_commit": "7987cd663fd486c7ef2abf01d7031db6cc790e21"
+    },
+    "pair_id": "a2a936464e12927535aee281ee6bca79c6e3db0e2b22b0117a9ef18a20ce1cee",
+    "initialization": "random",
+    "random_embedding_indices": [
+      37542,
+      64941,
+      23546,
+      30182,
+      19690,
+      46550,
+      59030,
+      28299,
+      61542,
+      23344
+    ],
+    "tracking_mode": "offline"
+  },
+  "metrics": {
+    "acc": 0.6318714285714285,
+    "nmi": 0.6809143787531351,
+    "ari": 0.5107144897900852,
+    "active_clusters": 10,
+    "final_elbo": -91.12377600533621
+  },
+  "history": [
+    {
+      "epoch": 0,
+      "elbo": -325.2817134748186,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 1,
+      "elbo": -100.93920341491699,
+      "recon_loss": 83.70362991333008,
+      "kl_loss": 21.055435762405395,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 2,
+      "elbo": -100.45359767368862,
+      "recon_loss": 81.3945735168457,
+      "kl_loss": 19.79188628605434,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 3,
+      "elbo": -100.52140106201172,
+      "recon_loss": 81.34270847865514,
+      "kl_loss": 19.456573905944825,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 4,
+      "elbo": -99.97023634774344,
+      "recon_loss": 81.29015736171178,
+      "kl_loss": 19.27210127694266,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 5,
+      "elbo": -100.12579766409738,
+      "recon_loss": 81.11994820731027,
+      "kl_loss": 19.161835656847273,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 6,
+      "elbo": -99.72730696541923,
+      "recon_loss": 80.90148590087891,
+      "kl_loss": 19.065689977918353,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 7,
+      "elbo": -99.44823412214006,
+      "recon_loss": 80.9320785849435,
+      "kl_loss": 18.99165077481951,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 8,
+      "elbo": -98.95550130571638,
+      "recon_loss": 80.81948056902205,
+      "kl_loss": 18.952011942182267,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 9,
+      "elbo": -99.04355280194963,
+      "recon_loss": 80.61774229867117,
+      "kl_loss": 18.89586763926915,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 10,
+      "elbo": -99.06668785095215,
+      "recon_loss": 80.47578366960798,
+      "kl_loss": 18.877572389330183,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 11,
+      "elbo": -98.08751146589006,
+      "recon_loss": 79.65332430158342,
+      "kl_loss": 18.87917190006801,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 12,
+      "elbo": -97.6153933933803,
+      "recon_loss": 79.53966926574707,
+      "kl_loss": 18.884157289777484,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 13,
+      "elbo": -97.85389857700893,
+      "recon_loss": 79.34563156127929,
+      "kl_loss": 18.901239504132953,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 14,
+      "elbo": -97.20750397818429,
+      "recon_loss": 79.25090554373605,
+      "kl_loss": 18.891243035452707,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 15,
+      "elbo": -97.53403839111328,
+      "recon_loss": 79.00512304033552,
+      "kl_loss": 18.890217312404086,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 16,
+      "elbo": -97.15243262154715,
+      "recon_loss": 79.04923885890416,
+      "kl_loss": 18.84831918171474,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 17,
+      "elbo": -96.6469940185547,
+      "recon_loss": 78.91816965375628,
+      "kl_loss": 18.875139666966028,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 18,
+      "elbo": -97.15782380240304,
+      "recon_loss": 78.87624462672642,
+      "kl_loss": 18.855976573399136,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 19,
+      "elbo": -97.11624280657087,
+      "recon_loss": 78.79172283717564,
+      "kl_loss": 18.858777329581123,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 20,
+      "elbo": -96.60338760375977,
+      "recon_loss": 78.6409778050014,
+      "kl_loss": 18.847121938977924,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 21,
+      "elbo": -96.11180182320732,
+      "recon_loss": 77.88187400817871,
+      "kl_loss": 18.898202269417897,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 22,
+      "elbo": -96.36023501804897,
+      "recon_loss": 77.89001886640276,
+      "kl_loss": 18.88119153703962,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 23,
+      "elbo": -96.06401043483189,
+      "recon_loss": 77.84758178710938,
+      "kl_loss": 18.894951817648753,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 24,
+      "elbo": -95.87317887442453,
+      "recon_loss": 77.62204849243165,
+      "kl_loss": 18.906611859457833,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 25,
+      "elbo": -95.96191319056919,
+      "recon_loss": 77.61270899091448,
+      "kl_loss": 18.883257623400006,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 26,
+      "elbo": -95.71604191371372,
+      "recon_loss": 77.52810957772391,
+      "kl_loss": 18.85695574624198,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 27,
+      "elbo": -95.83530843462263,
+      "recon_loss": 77.51438601902554,
+      "kl_loss": 18.88650534766061,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 28,
+      "elbo": -95.96049389430455,
+      "recon_loss": 77.46770689828055,
+      "kl_loss": 18.900097549983432,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 29,
+      "elbo": -95.40762140546526,
+      "recon_loss": 77.29472482953753,
+      "kl_loss": 18.89422571727208,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 30,
+      "elbo": -95.7926694379534,
+      "recon_loss": 77.33005332946777,
+      "kl_loss": 18.857154519217357,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 31,
+      "elbo": -95.10845400129045,
+      "recon_loss": 76.70962767464773,
+      "kl_loss": 18.909334171840122,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 32,
+      "elbo": -95.44297154017858,
+      "recon_loss": 76.61343287876674,
+      "kl_loss": 18.90520844050816,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 33,
+      "elbo": -95.0300995853969,
+      "recon_loss": 76.51601934160504,
+      "kl_loss": 18.936254536764963,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 34,
+      "elbo": -95.03972651890346,
+      "recon_loss": 76.53696365356446,
+      "kl_loss": 18.92460153579712,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 35,
+      "elbo": -94.89897907802037,
+      "recon_loss": 76.51764613560267,
+      "kl_loss": 18.91778516496931,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 36,
+      "elbo": -94.51358475821358,
+      "recon_loss": 76.38431455339705,
+      "kl_loss": 18.935062138693674,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 37,
+      "elbo": -94.59524274553571,
+      "recon_loss": 76.26173718043736,
+      "kl_loss": 18.9409679549081,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 38,
+      "elbo": -94.63371229989188,
+      "recon_loss": 76.29113771711077,
+      "kl_loss": 18.92640482221331,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 39,
+      "elbo": -94.58637874058314,
+      "recon_loss": 76.28931067330497,
+      "kl_loss": 18.938180452074324,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 40,
+      "elbo": -94.51531088692802,
+      "recon_loss": 76.17367633274624,
+      "kl_loss": 18.92671277999878,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 41,
+      "elbo": -94.09694585527693,
+      "recon_loss": 75.71340794154575,
+      "kl_loss": 19.007746794564383,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 42,
+      "elbo": -94.23511251177106,
+      "recon_loss": 75.63359662737165,
+      "kl_loss": 18.972136551993234,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 43,
+      "elbo": -94.23179794311524,
+      "recon_loss": 75.55261864798409,
+      "kl_loss": 18.996087736402238,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 44,
+      "elbo": -93.89857469831195,
+      "recon_loss": 75.54929614475795,
+      "kl_loss": 18.970967262813023,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 45,
+      "elbo": -94.25061260768345,
+      "recon_loss": 75.4035654776437,
+      "kl_loss": 18.993969293321882,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 46,
+      "elbo": -94.06469087873187,
+      "recon_loss": 75.41274329049247,
+      "kl_loss": 18.98345666885376,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 47,
+      "elbo": -93.88591294424874,
+      "recon_loss": 75.44338946751186,
+      "kl_loss": 18.99242318562099,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 48,
+      "elbo": -94.08925786699568,
+      "recon_loss": 75.34151065281459,
+      "kl_loss": 18.985150844029018,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 49,
+      "elbo": -93.99269110543388,
+      "recon_loss": 75.32906463623047,
+      "kl_loss": 18.996541489192417,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 50,
+      "elbo": -93.71018232073102,
+      "recon_loss": 75.28778112139021,
+      "kl_loss": 18.995513322012766,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 51,
+      "elbo": -93.33092200142997,
+      "recon_loss": 74.80269641331265,
+      "kl_loss": 19.02107695715768,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 52,
+      "elbo": -93.3323159136091,
+      "recon_loss": 74.7623921094622,
+      "kl_loss": 19.02276984351022,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 53,
+      "elbo": -93.29655407496861,
+      "recon_loss": 74.71649379185268,
+      "kl_loss": 19.042187121255058,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 54,
+      "elbo": -93.38469450814384,
+      "recon_loss": 74.68346684047154,
+      "kl_loss": 19.05943913596017,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 55,
+      "elbo": -93.46774393354143,
+      "recon_loss": 74.67789896283831,
+      "kl_loss": 19.046285392216273,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 56,
+      "elbo": -93.42141275678362,
+      "recon_loss": 74.58851972307478,
+      "kl_loss": 19.04244200025286,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 57,
+      "elbo": -92.93612091064453,
+      "recon_loss": 74.58948265075684,
+      "kl_loss": 19.045741029466903,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 58,
+      "elbo": -93.07642400469099,
+      "recon_loss": 74.56019228254046,
+      "kl_loss": 19.052051732199534,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 59,
+      "elbo": -93.0995523071289,
+      "recon_loss": 74.54800053187779,
+      "kl_loss": 19.05052284513201,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 60,
+      "elbo": -93.0380844116211,
+      "recon_loss": 74.48252226693289,
+      "kl_loss": 19.065472371237618,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 61,
+      "elbo": -92.66245826721192,
+      "recon_loss": 74.12620982578822,
+      "kl_loss": 19.080425840105327,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 62,
+      "elbo": -93.03962649754115,
+      "recon_loss": 74.05794380187989,
+      "kl_loss": 19.07162909099034,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 63,
+      "elbo": -92.78413870675223,
+      "recon_loss": 74.01839922223772,
+      "kl_loss": 19.09591587611607,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 64,
+      "elbo": -92.86505318777901,
+      "recon_loss": 73.96714681352888,
+      "kl_loss": 19.122500040871756,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 65,
+      "elbo": -92.89808171953474,
+      "recon_loss": 73.98320179530552,
+      "kl_loss": 19.123011496407646,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 66,
+      "elbo": -92.55705489022391,
+      "recon_loss": 73.91357542855398,
+      "kl_loss": 19.082548721858434,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 67,
+      "elbo": -92.45693052019392,
+      "recon_loss": 73.92752306256975,
+      "kl_loss": 19.099852461133686,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 68,
+      "elbo": -92.64916749136789,
+      "recon_loss": 73.87617513384137,
+      "kl_loss": 19.13677485874721,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 69,
+      "elbo": -92.68335584368025,
+      "recon_loss": 73.82265183585031,
+      "kl_loss": 19.12673676627023,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 70,
+      "elbo": -92.57703494480678,
+      "recon_loss": 73.8522286442348,
+      "kl_loss": 19.117405463627406,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 71,
+      "elbo": -92.30273409162248,
+      "recon_loss": 73.46566703796387,
+      "kl_loss": 19.14909460885184,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 72,
+      "elbo": -91.9310294995989,
+      "recon_loss": 73.39931371416364,
+      "kl_loss": 19.135775901249477,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 73,
+      "elbo": -92.26788076128278,
+      "recon_loss": 73.3644431413923,
+      "kl_loss": 19.149935275486538,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 74,
+      "elbo": -92.41736901419503,
+      "recon_loss": 73.35033955165318,
+      "kl_loss": 19.167483032771518,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 75,
+      "elbo": -91.86291148594448,
+      "recon_loss": 73.31100253513881,
+      "kl_loss": 19.14771947860718,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 76,
+      "elbo": -92.1548437826974,
+      "recon_loss": 73.29946004595075,
+      "kl_loss": 19.161181231907435,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 77,
+      "elbo": -92.25878573826381,
+      "recon_loss": 73.29335073198591,
+      "kl_loss": 19.157488645826067,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 78,
+      "elbo": -92.14624786376953,
+      "recon_loss": 73.25245864868164,
+      "kl_loss": 19.173247320992605,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 79,
+      "elbo": -92.0458636365618,
+      "recon_loss": 73.22497347150531,
+      "kl_loss": 19.151094523838587,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 80,
+      "elbo": -92.09443481445312,
+      "recon_loss": 73.21121868678502,
+      "kl_loss": 19.18499752862113,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 81,
+      "elbo": -91.72222480773925,
+      "recon_loss": 72.89748192923409,
+      "kl_loss": 19.20819149834769,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 82,
+      "elbo": -91.60878029959542,
+      "recon_loss": 72.82270228794643,
+      "kl_loss": 19.187057920183456,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 83,
+      "elbo": -91.7852210017613,
+      "recon_loss": 72.81431629725866,
+      "kl_loss": 19.202168843405587,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 84,
+      "elbo": -91.54321681431361,
+      "recon_loss": 72.79098431178501,
+      "kl_loss": 19.229968041011265,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 85,
+      "elbo": -91.8094010598319,
+      "recon_loss": 72.79671702793667,
+      "kl_loss": 19.205101549965995,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 86,
+      "elbo": -91.6360294669015,
+      "recon_loss": 72.77013565063477,
+      "kl_loss": 19.202796775272915,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 87,
+      "elbo": -91.59523260934013,
+      "recon_loss": 72.72296128409249,
+      "kl_loss": 19.229604794638497,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 88,
+      "elbo": -91.4899615587507,
+      "recon_loss": 72.73209227425711,
+      "kl_loss": 19.210391976492744,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 89,
+      "elbo": -91.67797060285295,
+      "recon_loss": 72.68634342738561,
+      "kl_loss": 19.225168961116246,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 90,
+      "elbo": -91.62056252615793,
+      "recon_loss": 72.67386277335031,
+      "kl_loss": 19.224765488760813,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 91,
+      "elbo": -91.5119019644601,
+      "recon_loss": 72.4018991960798,
+      "kl_loss": 19.224027306692943,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 92,
+      "elbo": -91.37196529933385,
+      "recon_loss": 72.3477043914795,
+      "kl_loss": 19.258435990469795,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 93,
+      "elbo": -91.79184435163225,
+      "recon_loss": 72.33739424569266,
+      "kl_loss": 19.25427253995623,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 94,
+      "elbo": -91.24175907679967,
+      "recon_loss": 72.36463110787528,
+      "kl_loss": 19.271391056605747,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 95,
+      "elbo": -91.12885601588658,
+      "recon_loss": 72.25863863263811,
+      "kl_loss": 19.25438098362514,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 96,
+      "elbo": -91.26732742309571,
+      "recon_loss": 72.27353804452079,
+      "kl_loss": 19.27549676622663,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 97,
+      "elbo": -91.42061606270926,
+      "recon_loss": 72.23874549865722,
+      "kl_loss": 19.260536907741002,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 98,
+      "elbo": -91.15514557974679,
+      "recon_loss": 72.24285782950265,
+      "kl_loss": 19.272629814147948,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 99,
+      "elbo": -91.19748233250209,
+      "recon_loss": 72.18041932242257,
+      "kl_loss": 19.26237017222813,
+      "active_clusters": 10
+    },
+    {
+      "epoch": 100,
+      "elbo": -91.12377600533621,
+      "recon_loss": 72.21987760271345,
+      "kl_loss": 19.260062234061106,
+      "active_clusters": 10
+    }
+  ],
+  "seconds": 742.7249181999996,
+  "wandb_run_id": "gydvl3u9",
+  "wandb_url": "https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/gydvl3u9"
+}

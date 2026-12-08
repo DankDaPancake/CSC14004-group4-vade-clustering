@@ -78,18 +78,10 @@ def _evaluate(model, images, batch_size, seed):
     return -total_loss / len(images), torch.cat(predictions)
 
 
-def fit_vade(images, config, *, on_epoch=None):
-    """Fit VaDE on images and return the best model, pretrained AE, and training summary."""
-    if not 0 < config["n_clusters"] <= len(images):
-        raise ValueError("n_clusters must be between 1 and the number of images")
-    if min(config["pretrain_epochs"], config["vade_epochs"]) < 1:
-        raise ValueError("Both training stages require at least one epoch")
-    torch.manual_seed(config["seed"])
+def pretrain_autoencoder(batches, config):
+    """Train the shared autoencoder and return its weights and epoch losses."""
     device = config["device"]
-    dims = (config["input_dim"], config["latent_dim"])
-    batch_size = config["batch_size"]
-    batches = make_dataloader(images, batch_size, seed=config["seed"])
-    ae = Autoencoder(*dims).to(device)
+    ae = Autoencoder(config["input_dim"], config["latent_dim"]).to(device)
     optimizer = torch.optim.Adam(ae.parameters(), lr=config["pretrain_lr"])
 
     def reconstruction_loss(x):
@@ -98,13 +90,23 @@ def fit_vade(images, config, *, on_epoch=None):
     pretrain_losses = []
     for _ in range(config["pretrain_epochs"]):
         pretrain_losses.append(_train_epoch(ae, batches, optimizer, device, reconstruction_loss)["loss"])
+    return ae.eval(), pretrain_losses
 
+
+def initialize_vade(ae, images, config):
+    """Copy AE weights and fit a diagonal GMM, returning VaDE and the embeddings."""
+    if not 0 < config["n_clusters"] <= len(images):
+        raise ValueError("n_clusters must be between 1 and the number of images")
+    device = config["device"]
+    dims = (config["input_dim"], config["latent_dim"])
     model = VaDE(*dims, n_clusters=config["n_clusters"]).to(device)
     model.encoder.load_state_dict(ae.encoder.state_dict())
     model.mean.load_state_dict(ae.mean.state_dict())
     model.decoder.load_state_dict(ae.decoder.state_dict())
     with torch.no_grad():
-        embeddings = torch.cat([ae.encode(x.to(device)).cpu() for x in images.split(batch_size)])
+        embeddings = torch.cat(
+            [ae.encode(x.to(device)).cpu() for x in images.split(config["batch_size"])]
+        )
         gmm = GaussianMixture(
             n_components=config["n_clusters"],
             covariance_type="diag",
@@ -114,7 +116,15 @@ def fit_vade(images, config, *, on_epoch=None):
         model.cluster_logits.copy_(torch.as_tensor(gmm.weights_).log())
         model.cluster_means.copy_(torch.as_tensor(gmm.means_))
         model.cluster_logvars.copy_(torch.as_tensor(gmm.covariances_).log())
+    return model, embeddings
 
+
+def optimize_vade(model, images, batches, config, *, on_epoch=None):
+    """Optimize an initialized model and restore the weights with the highest ELBO."""
+    if config["vade_epochs"] < 1:
+        raise ValueError("VaDE training requires at least one epoch")
+    device = config["device"]
+    batch_size = config["batch_size"]
     optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"])
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.9)
     initial_elbo, initial_labels = _evaluate(model, images, batch_size, config["seed"])
@@ -136,13 +146,25 @@ def fit_vade(images, config, *, on_epoch=None):
                 active_clusters=count_active_clusters(labels),
             )
     model.load_state_dict(best_state)
-    summary = {
-        "pretrain_losses": pretrain_losses,
+    return model.eval(), {
         "initial_elbo": initial_elbo,
         "initial_active_clusters": count_active_clusters(initial_labels),
         "best_elbo": best_elbo,
     }
-    return model.eval(), ae.eval(), summary
+
+
+def fit_vade(images, config, *, on_epoch=None):
+    """Fit VaDE on images and return the best model, pretrained AE, and training summary."""
+    if not 0 < config["n_clusters"] <= len(images):
+        raise ValueError("n_clusters must be between 1 and the number of images")
+    if min(config["pretrain_epochs"], config["vade_epochs"]) < 1:
+        raise ValueError("Both training stages require at least one epoch")
+    torch.manual_seed(config["seed"])
+    batches = make_dataloader(images, config["batch_size"], seed=config["seed"])
+    ae, pretrain_losses = pretrain_autoencoder(batches, config)
+    model, _ = initialize_vade(ae, images, config)
+    model, summary = optimize_vade(model, images, batches, config, on_epoch=on_epoch)
+    return model, ae, {"pretrain_losses": pretrain_losses, **summary}
 
 
 def main():
