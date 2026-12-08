@@ -90,13 +90,26 @@ def _(arms, mean, mo, pairs, stdev):
     ]
     mo.stop(not rows)
     summary = []
+    _metrics = {
+        "ACC (%)": ("acc", 100),
+        "NMI": ("nmi", 1),
+        "ARI": ("ari", 1),
+        "ELBO tốt nhất": ("final_elbo", 1),
+        "Cụm có mẫu": ("active_clusters", 1),
+    }
     for _arm in arms:
         _row = {"Khởi tạo": _arm}
-        for _metric in ("ACC (%)", "NMI", "ARI", "ELBO tốt nhất", "Cụm có mẫu"):
-            _vals = [_r[_metric] for _r in rows if _r["Khởi tạo"] == _arm]
+        for _metric, (_key, _scale) in _metrics.items():
+            _vals = [_pair[_arm]["metrics"][_key] * _scale for _pair in pairs.values()]
             _sd = f" ± {stdev(_vals):.4f}" if len(_vals) > 1 else ""
             _row[_metric] = f"{mean(_vals):.4f}{_sd}"
         summary.append(_row)
+    _links = [
+        f"[{_arm} · seed {_seed}]({_run['wandb_url']})"
+        for _seed, _pair in pairs.items()
+        for _arm, _run in _pair.items()
+        if _run["wandb_url"]
+    ]
     deltas = [
         {
             "Seed": _seed,
@@ -110,6 +123,7 @@ def _(arms, mean, mo, pairs, stdev):
         [
             mo.md("## Kết quả theo seed"),
             mo.ui.table(rows),
+            mo.md("W&B · " + " · ".join(_links)) if _links else mo.md("Chưa có link W&B."),
             mo.md("## Trung bình và độ lệch chuẩn mẫu"),
             mo.ui.table(summary),
             mo.md("## Chênh lệch theo cặp"),
