@@ -259,36 +259,60 @@ def _(mo):
         r"""
         ## Phân tích
 
-        Các nhận xét dưới đây dựa trên bảng độ đo, bảng phân bố và ảnh đại diện ở trên (tính lại mỗi lần chạy).
+        Số liệu dưới đây là của 3 seed đã công bố (`42, 123, 2026`); các bảng ở trên được tính lại từ cùng file kết quả.
 
-        **Các lớp bị gộp.** Lỗi tập trung trong hai "siêu lớp" theo **hình dáng tổng thể (silhouette)**:
+        | Phương pháp | ACC (%) | NMI | ARI | ACC MNIST cùng giao thức (%) |
+        | --- | ---: | ---: | ---: | ---: |
+        | GMM (pixel) | 49,23 ± 3,73 | 0,516 ± 0,014 | 0,360 ± 0,020 | 39,91 |
+        | AE+GMM | **54,53 ± 1,07** | 0,564 ± 0,006 | 0,408 ± 0,007 | 72,82 |
+        | VaDE | 54,31 ± 4,34 | **0,596 ± 0,024** | **0,418 ± 0,034** | 82,02 |
 
-        - *Áo phần trên*: **T-shirt/top, Pullover, Coat, Shirt** cùng là hình chữ T/hình thang có hai tay áo;
-          ở 28×28 xám, khác biệt nằm ở chi tiết nhỏ (cổ áo, khóa kéo, nút, họa tiết) mà ảnh bị nhòe.
-          **Shirt** gần như không có cụm riêng: nó trải đều sang T-shirt, Pullover và Coat.
-        - *Giày dép*: **Sandal, Sneaker, Ankle boot** chia nhau một vùng latent theo **độ cao cổ giày** và
-          **lượng pixel trống** (quai sandal), nên ranh giới Sneaker–Sandal và Sneaker–Ankle boot dễ bị cắt sai.
-        - **Trouser** và **Bag** có hình dạng riêng biệt (hai ống dọc; khối chữ nhật có quai) nên là các cụm
-          sạch nhất; **Dress** khá tách biệt nhưng lẫn một phần với Coat dài.
+        **1. Kết quả chính: lợi thế của VaDE gần như biến mất.** Trên MNIST, VaDE hơn AE+GMM 9,2 điểm ACC; trên
+        Fashion-MNIST hai phương pháp **ngang nhau về ACC** (54,3 % so với 54,5 %), VaDE chỉ hơn ở NMI (+0,03) và ARI (+0,01).
+        Theo từng cặp cùng AE: VaDE hơn AE+GMM ở seed 2026 (+2,2 điểm) và 123 (+1,5), nhưng **thua ở seed 42 (−4,3)**.
+        VaDE cũng **kém ổn định hơn** (độ lệch chuẩn ACC 4,3 so với 1,1). Như vậy bước tối ưu ELBO không cải thiện chắc chắn
+        việc gán cụm trên dữ liệu này; khoảng cách so với GMM trên pixel cũng thu hẹp (≈ 5 điểm so với ≈ 42 điểm của VaDE trên MNIST).
+        Ghi chú: GMM trên pixel ở đây *cao hơn* trên MNIST (49 % so với 40 %) vì ảnh thời trang có khối pixel lớn, đồng đều
+        (vật thể đặc) nên GMM `diag` trên pixel bắt được hình dáng tổng thể tốt hơn so với nét chữ mảnh.
 
-        **Vì sao khó hơn MNIST.**
+        **2. ELBO không chọn được mô hình tốt.** ELBO tốt nhất của ba seed gần như trùng nhau (−231,79; −231,78; −231,65) trong
+        khi ACC dao động từ 49,5 % đến 57,9 %. Nếu chọn theo ELBO như paper (seed 2026) ta được mô hình tốt nhất, nhưng đó là
+        may mắn: chênh lệch ELBO 0,1 nat/ảnh nằm trong mức nhiễu. ELBO bị chi phối bởi phần tái tạo (≈ 230 nat/ảnh, gấp
+        2,5 lần MNIST), nên khả năng phân cụm gần như không ảnh hưởng tới mục tiêu.
 
-        1. *Khác biệt giữa lớp nằm ở kết cấu, không ở hình dạng.* Trên MNIST, mỗi chữ số có hình học nét viết riêng; trên
-           Fashion-MNIST nhiều lớp có **cùng đường viền** và chỉ khác chi tiết bên trong. Bộ mã hoá MLP trên pixel
-           phẳng, huấn luyện bằng **tái tạo BCE**, ưu tiên mã hoá đường viền và độ sáng tổng thể (phần chiếm nhiều pixel)
-           hơn là chi tiết nhỏ.
-        2. *Giả định Bernoulli kém phù hợp.* MNIST gần nhị phân (nét đen trên nền trắng); Fashion-MNIST có nhiều mức xám
-           (vải, họa tiết), nên decoder Bernoulli mô hình hóa sai cường độ, và ELBO bị chi phối bởi việc tái tạo độ sáng.
-        3. *Giả định cụm Gauss trong latent.* VaDE giả định mỗi lớp là một Gauss chéo trong không gian 10 chiều. Các
-           lớp chồng lấn về ngoại hình tạo ra phân phối latent dính nhau, nên GMM prior tự nhiên gộp chúng.
-        4. *Nhãn là danh mục sản phẩm, không phải cấu trúc thị giác.* "Shirt" và "T-shirt/top" là phân loại thương mại;
-           một mô hình phân cụm không giám sát không có lý do để tách chúng nếu ảnh trông giống nhau.
+        **3. Các lớp bị gộp (đọc từ bảng phân bố, nhất quán qua 3 seed và cả hai phương pháp sâu):**
 
-        **So sánh phương pháp.** Bảng độ đo cho thấy học biểu diễn sâu (AE+GMM, VaDE) vẫn vượt GMM trên pixel nhờ latent
-        nén cấu trúc hình dáng, nhưng khoảng cách nhỏ hơn hẳn so với MNIST, và lợi ích của bước tối ưu ELBO
-        (VaDE so với AE+GMM cùng AE) không còn chắc chắn. Kết luận: VaDE tổng quát được sang dữ liệu mới về mặt quy trình,
-        nhưng chất lượng cụm phụ thuộc mạnh vào việc **biểu diễn có tách được lớp hay không**. Hướng cải thiện: encoder tích chập,
-        decoder liên tục (Gauss/Beta) thay Bernoulli, hoặc tăng $K$ rồi gộp cụm.
+        - **Pullover + Coat + Shirt** luôn chung một cụm lớn (≈ 11.600–14.300 ảnh; Pullover ≈ 35–39 %, Coat ≈ 35–41 %, Shirt ≈ 19–21 %; ở VaDE seed 123 và 2026 có thêm một cụm thứ hai Pullover + Shirt):
+          cùng là áo dài tay, cùng đường viền hình thang, khác nhau ở khóa kéo, nút, cổ áo, những chi tiết mờ ở 28×28.
+        - **T-shirt/top** có cụm riêng (≈ 77 % thuần) nhưng luôn kéo theo ≈ 20 % **Shirt**; còn **Shirt** không có cụm thuần ở
+          mô hình sâu nào: nhiều nhất nó chỉ là lớp đông nhất (≈ 31–33 %) trong một cụm áo sáng màu trộn với T-shirt và Pullover.
+          Đây là lớp "khó" nhất: Shirt nằm giữa T-shirt (ngắn tay) và Pullover/Coat (dài tay).
+        - **Sneaker + Sandal** luôn chung một cụm (≈ 62 % / 37 %): cùng là giày thấp cổ nằm ngang. **Ankle boot** chia
+          hai cụm, mỗi cụm lẫn Sandal cao gót (≈ 25–37 %). Ảnh đại diện cho thấy cụm "ankle boot" thật ra là *giày cao gót*:
+          mô hình gom theo **độ cao và khối lượng pixel**, không theo danh mục.
+        - **Bag** chiếm **hai cụm** ở 5/6 mô hình sâu (túi có quai cao và túi chữ nhật dẹt). Khi Bag tốn hai cụm còn
+          Pullover/Coat/Shirt chỉ có một, trong 10 cụm luôn có lớp thiếu chỗ. Đây là lý do chính ACC Hungarian chỉ quanh 50–58 %.
+        - **Trouser** gần như hoàn hảo (≈ 100 %) trong 5/6 mô hình sâu. Ngoại lệ là VaDE seed 42 gộp Trouser với Dress
+          (55 % / 35 %: cùng hình chữ nhật đứng hẹp), chính là nguyên nhân khiến seed này thua AE+GMM 4,3 điểm.
+
+        **4. Vì sao khó hơn MNIST.**
+
+        1. *Khác biệt giữa lớp nằm ở chi tiết, không ở đường viền.* Trên MNIST, mỗi chữ số có hình học nét viết riêng; trên
+           Fashion-MNIST nhiều lớp có cùng đường viền. Encoder MLP trên pixel phẳng, học bằng tái tạo BCE, ưu tiên mã hóa thứ
+           chiếm nhiều pixel (đường viền, độ sáng tổng thể) hơn chi tiết nhỏ. Ảnh đại diện cho thấy điều đó: các cụm áo được
+           tách một phần theo **độ sáng**: cụm "T-shirt" toàn áo ngắn tay màu tối, còn cụm "Shirt + T-shirt + Pullover"
+           toàn áo màu sáng, tức là mô hình chia theo màu vải song song với chia theo loại áo.
+        2. *Giả định Bernoulli kém phù hợp.* MNIST gần nhị phân; Fashion-MNIST có nhiều mức xám (vải, họa tiết). Decoder
+           Bernoulli mô hình hóa sai cường độ, khiến phần tái tạo chiếm gần hết ELBO (mục 2).
+        3. *Giả định mỗi cụm là một Gauss chéo trong latent 10 chiều.* Khi các lớp chồng lấn về ngoại hình (áo dài tay, giày thấp
+           cổ), phân phối latent của chúng dính nhau và GMM prior gộp chúng; trong khi lớp có hai kiểu hình (Bag) bị tách làm đôi.
+        4. *Nhãn là danh mục thương mại, không phải cấu trúc thị giác.* "Shirt" và "T-shirt/top", "Sandal" cao gót và
+           "Ankle boot" là phân loại theo sản phẩm; phân cụm không giám sát không có lý do để tách chúng nếu ảnh trông giống nhau.
+
+        **Kết luận.** VaDE chuyển sang dữ liệu mới mà không cần sửa quy trình và vẫn có NMI/ARI tốt nhất, nhưng lợi thế phân cụm
+        so với AE+GMM — rõ ràng trên MNIST — không còn trên Fashion-MNIST, và kết quả nhạy với seed hơn. Chất lượng cụm bị giới hạn
+        bởi **biểu diễn** (encoder MLP + decoder Bernoulli) chứ không bởi prior GMM. Hướng cải thiện: encoder tích chập, decoder
+        liên tục (Gauss hoặc Beta) thay Bernoulli, chọn $K > 10$ rồi gộp cụm, hoặc chọn mô hình bằng tiêu chí ổn định qua seed thay vì ELBO.
         """
     )
 
