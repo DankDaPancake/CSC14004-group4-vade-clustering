@@ -1,0 +1,17 @@
+{
+  "experiment": "04_fashion_mnist",
+  "dataset": "fashion_mnist",
+  "mode": "smoke",
+  "model": "vade",
+  "input_dim": 784,
+  "latent_dim": 10,
+  "n_clusters": 10,
+  "seed": 42,
+  "batch_size": 100,
+  "pretrain_epochs": 2,
+  "vade_epochs": 2,
+  "pretrain_lr": 0.001,
+  "lr": 0.002,
+  "gmm_n_init": 3,
+  "gmm_pixel_n_init": 1
+}
