@@ -48,6 +48,29 @@ def _write(path, result):
     temp.replace(path)
 
 
+def _tracking_mode(result):
+    """Tracking mode a saved result was produced with (offline runs keep their local directory)."""
+    if result.get("wandb_offline_dir"):
+        return "offline"
+    return "online" if result.get("wandb_url") else "disabled"
+
+
+def _reusable(path, config, mode):
+    """Return the saved result at ``path`` if it was produced with ``config`` and tracking ``mode``.
+
+    ``git_commit`` is ignored so that documentation-only commits do not force retraining.
+    """
+    if not path.exists():
+        return None
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    same_config = {**saved["config"], "git_commit": None} == {**config, "git_commit": None}
+    if same_config and _tracking_mode(saved) == mode:
+        print(f"Using completed result: {path}", flush=True)
+        return saved
+    print(f"Ignoring {path}: config or tracking mode differs from this request", flush=True)
+    return None
+
+
 def _result(method, config, labels, predicted, confidence, started, run, mode, **extra):
     k = config["n_clusters"]
     metrics = {**evaluate_clustering(labels, predicted),
@@ -73,10 +96,11 @@ def _result(method, config, labels, predicted, confidence, started, run, mode, *
 def run_pixel_gmm(images, labels, config, out_dir, mode):
     """GMM with diagonal covariances directly on the 784 pixels."""
     path = out_dir / f"gmm_seed{config['seed']}.json"
-    if path.exists():
-        return json.loads(path.read_text(encoding="utf-8"))
     cfg = {**config, "model": "gmm", "latent_dim": 784, "pretrain_epochs": 0, "vade_epochs": 0,
            "lr": 0.0, "gmm_n_init": config["gmm_pixel_n_init"]}
+    saved = _reusable(path, cfg, mode)
+    if saved is not None:
+        return saved
     run = init_wandb_run(cfg, mode=mode, name=f"04_{cfg['mode']}_gmm_seed{cfg['seed']}",
                          tags=["fashion-mnist", cfg["mode"]])
     started = time.perf_counter()
@@ -92,10 +116,14 @@ def run_vade_and_ae(images, labels, config, out_dir, mode):
     """One ``fit_vade`` → VaDE result + AE+GMM result on the same pretrained AE."""
     seed = config["seed"]
     paths = [out_dir / f"{m}_seed{seed}.json" for m in ("ae_gmm", "vade")]
-    if all(p.exists() for p in paths):
-        return [json.loads(p.read_text(encoding="utf-8")) for p in paths]
     tags = ["fashion-mnist", config["mode"]]
     cfg = {**config, "model": "vade"}
+    ae_cfg = {**config, "model": "ae_gmm", "vade_epochs": 0, "lr": config["pretrain_lr"],
+              "ae_from": f"04_{cfg['mode']}_vade_seed{seed}"}
+    # Both results come from one AE, so they are reused only together.
+    saved = [_reusable(paths[0], ae_cfg, mode), _reusable(paths[1], cfg, mode)]
+    if all(r is not None for r in saved):
+        return saved
     run = init_wandb_run(cfg, mode=mode, name=f"04_{cfg['mode']}_vade_seed{seed}", tags=tags)
     started = time.perf_counter()
     history = []
@@ -121,8 +149,6 @@ def run_vade_and_ae(images, labels, config, out_dir, mode):
                              "active_clusters": summary["initial_active_clusters"]}, *history],
                    pretrain_losses=summary["pretrain_losses"])
 
-    ae_cfg = {**config, "model": "ae_gmm", "vade_epochs": 0, "lr": config["pretrain_lr"],
-              "ae_from": f"04_{cfg['mode']}_vade_seed{seed}"}
     ae_run = init_wandb_run(ae_cfg, mode=mode, name=f"04_{cfg['mode']}_ae_gmm_seed{seed}", tags=tags)
     started = time.perf_counter()
     predicted, gmm = run_gmm_baseline(embeddings, n_clusters=cfg["n_clusters"],

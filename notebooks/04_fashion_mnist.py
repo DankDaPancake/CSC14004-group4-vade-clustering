@@ -275,10 +275,13 @@ def _(mo):
         Ghi chú: GMM trên pixel ở đây *cao hơn* trên MNIST (49 % so với 40 %) vì ảnh thời trang có khối pixel lớn, đồng đều
         (vật thể đặc) nên GMM `diag` trên pixel bắt được hình dáng tổng thể tốt hơn so với nét chữ mảnh.
 
-        **2. ELBO không chọn được mô hình tốt.** ELBO tốt nhất của ba seed gần như trùng nhau (−231,79; −231,78; −231,65) trong
-        khi ACC dao động từ 49,5 % đến 57,9 %. Nếu chọn theo ELBO như paper (seed 2026) ta được mô hình tốt nhất, nhưng đó là
-        may mắn: chênh lệch ELBO 0,1 nat/ảnh nằm trong mức nhiễu. ELBO bị chi phối bởi phần tái tạo (≈ 230 nat/ảnh, gấp
-        2,5 lần MNIST), nên khả năng phân cụm gần như không ảnh hưởng tới mục tiêu.
+        **2. ELBO gần như không phân biệt ba mô hình.** ELBO tốt nhất của ba seed chỉ chênh 0,14 nat/ảnh (−231,79; −231,78;
+        −231,65) trong khi ACC dao động từ 49,5 % đến 57,9 %. Seed 2026 có cả ELBO cao nhất lẫn ACC cao nhất, nên chọn theo
+        ELBO như paper cho mô hình tốt nhất trong ba lượt này. Tuy nhiên hai seed còn lại có ELBO gần bằng nhau
+        (chênh 0,01) mà ACC chênh 6,0 điểm (49,5 % so với 55,5 %). Với ba lượt, ta chưa đủ dữ liệu để kết luận ELBO có
+        tương quan với ACC hay không; muốn kiểm tra cần thêm seed và đo độ biến thiên của ELBO khi chạy lặp. Một quan sát
+        liên quan: phần tái tạo chiếm phần lớn ELBO (≈ 230 nat/ảnh, gấp 2,5 lần MNIST), nên những khác biệt về gán cụm
+        chỉ tạo ra chênh lệch nhỏ trên tổng mục tiêu.
 
         **3. Các lớp bị gộp (đọc từ bảng phân bố, nhất quán qua 3 seed và cả hai phương pháp sâu):**
 
@@ -312,7 +315,7 @@ def _(mo):
         **Kết luận.** VaDE chuyển sang dữ liệu mới mà không cần sửa quy trình và vẫn có NMI/ARI tốt nhất, nhưng lợi thế phân cụm
         so với AE+GMM — rõ ràng trên MNIST — không còn trên Fashion-MNIST, và kết quả nhạy với seed hơn. Chất lượng cụm bị giới hạn
         bởi **biểu diễn** (encoder MLP + decoder Bernoulli) chứ không bởi prior GMM. Hướng cải thiện: encoder tích chập, decoder
-        liên tục (Gauss hoặc Beta) thay Bernoulli, chọn $K > 10$ rồi gộp cụm, hoặc chọn mô hình bằng tiêu chí ổn định qua seed thay vì ELBO.
+        liên tục (Gauss hoặc Beta) thay Bernoulli, chọn $K > 10$ rồi gộp cụm, và chạy thêm seed để kiểm tra ELBO có dùng được làm tiêu chí chọn mô hình trên dữ liệu này không.
         """
     )
 
