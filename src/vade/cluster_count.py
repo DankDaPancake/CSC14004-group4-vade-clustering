@@ -17,10 +17,22 @@ import torch
 from vade.data import load_mnist, make_dataloader
 from vade.metrics import clustering_accuracy, count_active_clusters, evaluate_clustering
 from vade.model import Autoencoder
-from vade.tracking import init_wandb_run, log_epoch_metrics, log_final_metrics
-from vade.training import initialize_vade, optimize_vade, pretrain_autoencoder, save_checkpoint
+from vade.tracking import (
+    download_checkpoint_artifact,
+    init_wandb_run,
+    log_epoch_metrics,
+    log_final_metrics,
+)
+from vade.training import (
+    initialize_vade,
+    load_vade_checkpoint,
+    optimize_vade,
+    pretrain_autoencoder,
+    save_checkpoint,
+)
 
 TOP_PER_CLUSTER = 10
+BASELINE_ARTIFACT = "tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/mnist_vade_k10_seed2026_full:best"
 
 
 def cluster_summary(labels, predicted, confidence, n_clusters, n_classes=10, top=TOP_PER_CLUSTER):
@@ -71,6 +83,78 @@ def _pretrained_ae(images, config, path):
     return ae, losses
 
 
+def _assignments(model, images, batch_size, device):
+    """Return hard cluster labels and their posterior probabilities for every image."""
+    with torch.no_grad():
+        gamma = torch.cat([model.cluster_proba(x.to(device)).cpu() for x in images.split(batch_size)])
+    return gamma.argmax(1).numpy(), gamma.max(1).values.numpy()
+
+
+def _scores(labels, predicted, final_elbo):
+    return {
+        **evaluate_clustering(labels, predicted),
+        "acc_hungarian": clustering_accuracy(labels, predicted),
+        "acc_many_to_one": float(many_to_one_accuracy(np.asarray(labels), predicted)),
+        "active_clusters": count_active_clusters(predicted),
+        "final_elbo": final_elbo,
+    }
+
+
+def _write_json(path, result):
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def evaluate_baseline(ref, out_dir, device="cpu"):
+    """Score the K=10 VaDE checkpoint handed off by the Table 2 benchmark (#7) without retraining.
+
+    The checkpoint comes from the W&B Artifact ``ref``; its own config fixes the dataset mode and
+    seed, so the images are loaded exactly as the benchmark loaded them.
+    """
+    import wandb
+
+    artifact = wandb.Api().artifact(ref)
+    path = download_checkpoint_artifact(ref, root=str(Path("checkpoints/artifacts") / artifact.name.split(":")[0]))
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    config = checkpoint["config"]
+    model = load_vade_checkpoint(path, device=device)
+    images, labels = load_mnist(config["mode"], seed=config["seed"])
+    predicted, confidence = _assignments(model, images, config["batch_size"], device)
+    counts, top_indices = cluster_summary(labels.numpy(), predicted, confidence, config["n_clusters"])
+    result = {
+        "config": {**config, "experiment": "02_mnist_cluster_count", "source": "01_mnist_benchmark"},
+        "metrics": _scores(labels, predicted, checkpoint["best_elbo"]),
+        "counts": counts,
+        "top_indices": top_indices,
+        "predictions": predicted.tolist(),
+        "history": [],
+        "seconds": None,
+        "checkpoint": str(path),
+        "artifact": {"ref": ref, "version": artifact.version, "digest": artifact.digest,
+                     "git_commit": checkpoint["git_commit"]},
+        "wandb_run_id": None,
+        "wandb_offline_dir": None,
+        "wandb_url": None,
+    }
+    producer = artifact.logged_by()
+    result["artifact"]["logged_by"] = producer.url if producer is not None else None
+    # The artifact is uploaded by a separate run; link the training run recorded by #7 instead.
+    benchmark = Path("results/01_mnist_benchmark") / config["mode"] / f"vade_seed{config['seed']}.json"
+    if benchmark.exists():
+        trained = json.loads(benchmark.read_text(encoding="utf-8"))
+        result["wandb_url"] = trained.get("wandb_url")
+        result["wandb_run_id"] = (trained.get("wandb_url") or "").rstrip("/").rsplit("/", 1)[-1] or None
+        if abs(trained["acc"] - result["metrics"]["acc"]) > 1e-4:
+            raise ValueError(f"{ref} scores ACC {result['metrics']['acc']:.4f}, but {benchmark} reports "
+                             f"{trained['acc']:.4f}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    result_path = out_dir / f"baseline_k{config['n_clusters']}_seed{config['seed']}.json"
+    _write_json(result_path, result)
+    print(f"baseline {ref}: {result['metrics']} -> {result_path}", flush=True)
+    return result
+
+
 def run_k(ae, images, labels, config, out_dir, tracking_mode):
     """Initialize VaDE with ``config['n_clusters']`` components, train it and persist results."""
     k = config["n_clusters"]
@@ -90,19 +174,9 @@ def run_k(ae, images, labels, config, out_dir, tracking_mode):
         model, _ = initialize_vade(ae, images, config)
         batches = make_dataloader(images, config["batch_size"], seed=config["seed"])
         model, summary = optimize_vade(model, images, batches, config, on_epoch=on_epoch)
-        with torch.no_grad():
-            gamma = torch.cat([model.cluster_proba(x.to(config["device"])).cpu()
-                               for x in images.split(config["batch_size"])])
-        predicted = gamma.argmax(1).numpy()
-        confidence = gamma.max(1).values.numpy()
+        predicted, confidence = _assignments(model, images, config["batch_size"], config["device"])
         counts, top_indices = cluster_summary(labels.numpy(), predicted, confidence, k)
-        metrics = {
-            **evaluate_clustering(labels, predicted),
-            "acc_hungarian": clustering_accuracy(labels, predicted),
-            "acc_many_to_one": float(many_to_one_accuracy(labels.numpy(), predicted)),
-            "active_clusters": count_active_clusters(predicted),
-            "final_elbo": summary["best_elbo"],
-        }
+        metrics = _scores(labels, predicted, summary["best_elbo"])
         checkpoint = Path("checkpoints/cluster_count") / config["mode"] / f"mnist_vade_k{k}_seed{config['seed']}.pt"
         save_checkpoint(checkpoint, model, config, summary["best_elbo"], config["git_commit"])
         log_final_metrics(run, metrics)
@@ -122,9 +196,7 @@ def run_k(ae, images, labels, config, out_dir, tracking_mode):
         }
     finally:
         run.finish()
-    temp = result_path.with_suffix(".tmp")
-    temp.write_text(json.dumps(result, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
-    temp.replace(result_path)
+    _write_json(result_path, result)
     print(f"{name}: {metrics} -> {result_path}", flush=True)
     return result
 
@@ -139,6 +211,9 @@ def main():
     parser.add_argument("--device", choices=("cpu", "cuda"))
     parser.add_argument("--threads", type=int)
     parser.add_argument("--wandb-mode", choices=("offline", "online", "disabled"), default="offline")
+    parser.add_argument("--baseline-artifact", default=BASELINE_ARTIFACT,
+                        help="K=10 checkpoint from #7 to score as the reference row (full mode only)")
+    parser.add_argument("--skip-baseline", action="store_true")
     args = parser.parse_args()
     if args.threads:
         torch.set_num_threads(args.threads)
@@ -152,6 +227,8 @@ def main():
     default_root = Path("results" if args.mode == "full" else "outputs")
     out_dir = (args.output_dir or default_root / "02_mnist_cluster_count") / args.mode
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.mode == "full" and not args.skip_baseline:
+        evaluate_baseline(args.baseline_artifact, out_dir, device="cpu")
     images, labels = load_mnist(args.mode, seed=args.seed)
     ae_path = Path("checkpoints/cluster_count") / args.mode / f"mnist_ae_seed{args.seed}.pt"
     ae, _ = _pretrained_ae(images, config, ae_path)
