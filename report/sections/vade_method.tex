@@ -1,0 +1,119 @@
+% Ghép đoạn này vào báo cáo chính với \input{report/sections/vade_method}.
+\section{Phương pháp VaDE}
+\label{sec:vade-method}
+
+VaDE đặt một hỗn hợp Gaussian trong không gian ẩn của autoencoder biến phân \cite{jiang2017vade}. Encoder học cách biểu diễn ảnh, còn các thành phần của hỗn hợp mô tả những vùng trong không gian ẩn mà mô hình gán cho các cụm. Hai phần được tối ưu cùng nhau qua cận dưới biến phân (\emph{evidence lower bound}, ELBO).
+
+\subsection{Mô hình sinh và gán cụm}
+
+Xét tập $\{\mathbf{x}_n\}_{n=1}^{N}$, trong đó $\mathbf{x}_n\in[0,1]^D$ là ảnh đã làm phẳng và chuẩn hóa. Bảng~\ref{tab:vade-symbols} dùng ký hiệu cho một ảnh $\mathbf{x}$, tương ứng với một phần tử của batch.
+
+\begin{table}[!t]
+\caption{Ký hiệu chính của mô hình VaDE.}
+\label{tab:vade-symbols}
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{0.72\columnwidth}@{}}
+\hline
+Ký hiệu & Ý nghĩa \\
+\hline
+$N,D$ & Số mẫu và số chiều đầu vào \\
+$J,K,B$ & Số chiều ẩn, số cụm và kích thước batch \\
+$c,\mathbf{z}$ & Chỉ số cụm và vector ẩn $\mathbf{z}\in\mathbb{R}^{J}$ \\
+$\pi_c$ & Trọng số tiên nghiệm của cụm $c$, với $\sum_c\pi_c=1$ \\
+$\boldsymbol\mu_c,\boldsymbol\sigma_c^2$ & Trung bình và phương sai đường chéo của cụm $c$ \\
+$\mathbf{m},\mathbf{v}$ & Trung bình và phương sai đường chéo của posterior của ảnh \\
+$\gamma_c$ & Xác suất gán ảnh vào cụm $c$ qua biểu diễn ẩn \\
+$\boldsymbol\rho_\theta(\mathbf z)$ & Xác suất pixel do decoder dự đoán \\
+\hline
+\end{tabular}
+\end{table}
+
+Quá trình sinh bắt đầu bằng chọn cụm $c$ theo phân phối categorical $\operatorname{Cat}(\boldsymbol\pi)$. Sau đó lấy $\mathbf{z}$ từ Gaussian của cụm này, rồi dùng decoder để sinh ảnh. Với mô hình Bernoulli áp dụng cho dữ liệu ảnh trong thực nghiệm, phân phối chung có dạng
+\begin{equation}
+p_\theta(\mathbf{x},\mathbf{z},c)
+  = p(c)\,p(\mathbf{z}\mid c)\,p_\theta(\mathbf{x}\mid\mathbf{z}).
+\label{eq:vade-joint}
+\end{equation}
+Ở đây $p(\mathbf{z}\mid c)=\mathcal N(\boldsymbol\mu_c,\operatorname{diag}(\boldsymbol\sigma_c^2))$ và $p_\theta(\mathbf{x}\mid\mathbf{z})$ là tích các Bernoulli với xác suất pixel $\boldsymbol\rho_\theta(\mathbf{z})$. Khi tái tạo ảnh xám, nhóm dùng giá trị pixel đã chuẩn hóa làm nhãn mềm cho binary cross-entropy. Biên hóa $c$ thu được prior hỗn hợp $p(\mathbf{z})=\sum_{c=1}^{K}\pi_c p(\mathbf{z}\mid c)$.
+
+Trong chiều suy luận, encoder tham số $\phi$ dự đoán $\mathbf{m}$ và $\log\mathbf{v}$ của $q_\phi(\mathbf{z}\mid\mathbf{x})=\mathcal N(\mathbf{m},\operatorname{diag}(\mathbf{v}))$. Lấy mẫu qua tái tham số hóa bằng $\mathbf{z}=\mathbf{m}+\sqrt{\mathbf{v}}\odot\boldsymbol\epsilon$, với $\boldsymbol\epsilon\sim\mathcal{N}(\mathbf{0},\mathbf{I})$ và $\odot$ là phép nhân theo phần tử. Tại mỗi $\mathbf{z}$, xác suất cụm được tính bằng Bayes,
+\begin{equation}
+\gamma_c(\mathbf{z})=p(c\mid\mathbf{z})=
+\frac{\pi_c p(\mathbf{z}\mid c)}{\sum_{k=1}^{K}\pi_k p(\mathbf{z}\mid k)}.
+\label{eq:vade-responsibility}
+\end{equation}
+Khi huấn luyện, nhóm dùng $\mathbf{z}$ lấy mẫu để xấp xỉ trách nhiệm cụm theo paper. Khi chấm kết quả, nhóm dùng $\mathbf{z}=\mathbf{m}$ để suy luận xác định và gán $\hat c=\arg\max_c\gamma_c(\mathbf{m})$. Hình~\ref{fig:vade-flow} thể hiện hai chiều của mô hình.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+  box/.style={draw=black!65,rounded corners=2pt,align=center,
+    inner sep=3pt,font=\scriptsize,minimum height=0.72cm},
+  inf/.style={box,fill=blue!7},
+  gen/.style={box,fill=black!5},
+  link/.style={->,semithick,draw=black!75}]
+  \node[anchor=west,font=\scriptsize\bfseries] at (-0.55,2.55) {Suy luận và gán cụm};
+  \node[inf,text width=0.75cm] (in) at (0,1.90) {Ảnh\\$\mathbf{x}$};
+  \node[inf,text width=1.30cm] (encoder) at (1.48,1.90) {Encoder\\$g_\phi$};
+  \node[inf,text width=2.20cm] (posterior) at (3.70,1.90) {Posterior $(\mathbf{m},\mathbf{v})$\\Chọn biểu diễn $\mathbf{z}$};
+  \node[inf,text width=2.05cm] (cluster) at (6.40,1.90) {$p(c\mid\mathbf{z})$\\Nhãn $\hat c$};
+  \draw[link] (in) -- (encoder);
+  \draw[link] (encoder) -- (posterior);
+  \draw[link] (posterior) -- (cluster);
+
+  \node[anchor=west,font=\scriptsize\bfseries] at (-0.55,0.95) {Mô hình sinh};
+  \node[gen,text width=0.95cm] (prior) at (0,0.30) {Cụm\\$c\sim p(c)$};
+  \node[gen,text width=1.75cm] (latent) at (1.92,0.30) {Latent\\$\mathbf{z}\sim p(\mathbf{z}\mid c)$};
+  \node[gen,text width=1.60cm] (decoder) at (4.28,0.30) {Decoder\\$f_\theta$};
+  \node[gen,text width=1.68cm] (image) at (6.40,0.30) {Ảnh sinh\\$\mathbf{x}\sim p_\theta(\mathbf{x}\mid\mathbf{z})$};
+  \draw[link] (prior) -- (latent);
+  \draw[link] (latent) -- (decoder);
+  \draw[link] (decoder) -- (image);
+\end{tikzpicture}
+\caption{Hai luồng của VaDE do nhóm vẽ. Khi huấn luyện, decoder tái tạo ảnh từ $\mathbf{z}$ lấy mẫu ở luồng trên. Khi gán cụm, encoder cung cấp $\mathbf{z}=\mathbf{m}$.}
+\label{fig:vade-flow}
+\end{figure}
+
+\subsection{Mục tiêu tối ưu và cài đặt}
+
+VaDE dùng xấp xỉ biến phân mean-field $q(\mathbf{z},c\mid\mathbf{x})=q_\phi(\mathbf{z}\mid\mathbf{x})\,q(c\mid\mathbf{x})$. Áp dụng Jensen vào log-likelihood cho cận dưới $\mathcal{L}(\mathbf{x})$ \cite{jiang2017vade}. Với $q(\mathbf{z},c\mid\mathbf{x})$ viết gọn là $q$, cận dưới là
+\begin{equation}
+\mathcal{L}(\mathbf{x}) =
+  \mathbb E_{q_\phi}[\log p_\theta(\mathbf{x}\mid\mathbf{z})]
+  -\operatorname{KL}\big(q\|p(\mathbf{z},c)\big).
+\label{eq:vade-elbo}
+\end{equation}
+Đặt $\gamma_c=q(c\mid\mathbf{x})$ khi khai triển KL trong \eqref{eq:vade-elbo}. Với $\mathcal D_c=\operatorname{KL}(q_\phi(\mathbf{z}\mid\mathbf{x})\|p(\mathbf{z}\mid c))$, ta có
+\begin{equation}
+\operatorname{KL}\big(q\|p(\mathbf{z},c)\big)
+= \sum_{c=1}^{K}\gamma_c\mathcal D_c
+  + \sum_{c=1}^{K}\gamma_c\log\frac{\gamma_c}{\pi_c}.
+\label{eq:vade-kl}
+\end{equation}
+Số hạng đầu trong \eqref{eq:vade-kl} kéo posterior về các Gaussian phù hợp, còn số hạng sau là KL giữa phân phối gán cụm và prior categorical. Với Gaussian đường chéo, từng KL Gaussian tính được trực tiếp,
+\begin{align}
+\mathcal D_c = \tfrac12\sum_{j=1}^{J}
+\bigg[ &\log\frac{\sigma_{cj}^2}{v_j}-1 \nonumber\\
+       &+\frac{v_j+(m_j-\mu_{cj})^2}{\sigma_{cj}^2}\bigg].
+\label{eq:vade-gaussian-kl}
+\end{align}
+Nhóm xấp xỉ kỳ vọng tái tạo bằng một mẫu $\mathbf z$ và dùng \eqref{eq:vade-responsibility} tại cùng mẫu để tính $\gamma_c$. Phần mất mát tái tạo dùng binary cross-entropy trực tiếp trên logits và được cộng theo $D$ pixel. Loss tối ưu là trung bình theo batch của $-\mathcal L(\mathbf{x})$. Mã cài đặt dùng log-softmax khi tính trách nhiệm và chặn log-phương sai vào $[-10,10]$ để ổn định số học.
+
+Quy trình huấn luyện gồm ba giai đoạn.
+\begin{enumerate}
+  \item \textbf{Pretrain AE.} Encoder có các lớp ẩn $500$--$500$--$2000$ và đầu ra $J=10$ chiều. Decoder dùng thứ tự ngược. Nhóm dùng ReLU cho lớp ẩn và huấn luyện AE end-to-end 50 epoch trong chế độ full, với Adam và learning rate $10^{-3}$.
+  \item \textbf{Khởi tạo VaDE.} Chuyển trọng số encoder và decoder từ AE, dùng đầu ra AE làm đầu trung bình và khởi tạo đầu log-phương sai bằng 0. Fit GMM đường chéo lên embedding, rồi chép trọng số hỗn hợp, tâm và phương sai của GMM sang prior VaDE. Cấu hình full dùng 20 lần khởi tạo GMM.
+  \item \textbf{Tối ưu chung.} Cập nhật encoder, decoder và prior bằng Adam với batch $B=100$, learning rate ban đầu $2\times10^{-3}$ nhân $0{,}9$ mỗi 10 epoch. Chế độ full chạy 100 epoch và chọn checkpoint có ELBO ước lượng cao nhất trên dữ liệu, với seed lấy mẫu đánh giá cố định qua các epoch.
+\end{enumerate}
+Paper mô tả pretrain bằng stacked autoencoder \cite{jiang2017vade}. Cách pretrain end-to-end, tham số hóa trọng số hỗn hợp bằng logits và cách dùng posterior mean khi đánh giá là các lựa chọn của bản cài đặt nhóm. Nhãn thật chỉ dùng sau huấn luyện để tính độ đo.
+
+\subsection{Độ phức tạp}
+
+Gọi $C_{\mathrm{enc}}$ và $C_{\mathrm{dec}}$ là chi phí tính các lớp dense trên một mẫu. Mỗi đại lượng có bậc bằng tổng $d_{\mathrm{in}}d_{\mathrm{out}}$ của các lớp tương ứng. Đặt $C=C_{\mathrm{enc}}+C_{\mathrm{dec}}$. Tiền huấn luyện AE tốn $\mathcal O(NC)$ mỗi epoch. Trích embedding tốn $\mathcal O(NC_{\mathrm{enc}})$, sau đó GMM đường chéo tốn $\mathcal O(RTNKJ)$ nếu có $R$ lần khởi tạo và tối đa $T$ vòng EM cho mỗi lần.
+
+Mỗi epoch VaDE tốn $\mathcal O(N(C+KJ))$ do lan truyền qua mạng và tính các hạng theo $K$ thành phần Gaussian đường chéo. Bước đánh giá ELBO trên toàn tập mỗi epoch có cùng bậc thời gian, với chi phí hằng số khác. Suy luận cụm theo posterior mean tốn $\mathcal O(C_{\mathrm{enc}}+KJ)$ mỗi mẫu và không gọi decoder.
+
+Gọi $P$ là số tham số mạng encoder và decoder, $H$ là tổng kích thước các kích hoạt được giữ cho một mẫu khi lan truyền ngược, kể cả đầu vào và đầu ra. Bộ nhớ tham số, gradient và trạng thái Adam là $\mathcal O(P+KJ)$. Với $D=784$, $J=10$ và $K=10$, bản cài đặt có \(3\,351\,014\) tham số, trong đó prior chiếm $K(1+2J)=210$ tham số. Kích hoạt theo batch và tensor broadcast khi tính KL dùng $\mathcal O(BH+BKJ)$. Bản cài đặt giữ ảnh và embedding trên CPU ở các giai đoạn tương ứng, với dung lượng $\mathcal O(ND)$ và $\mathcal O(NJ)$. GMM khi fit có thể cần bảng trách nhiệm $\mathcal O(NK)$.
+
+GMM đường chéo trực tiếp trên pixel thay $J$ bằng $D$ trong chi phí EM, đồng thời bỏ chi phí học biểu diễn. DEC cũng học encoder và cập nhật gán cụm trên không gian ẩn \cite{xie2016dec}. Sau pretrain, DEC tối ưu mục tiêu phân cụm trên embedding, còn VaDE duy trì decoder và các hạng biến phân trong vòng lặp. Hai so sánh này mô tả các nguồn chi phí. Thời gian thực tế còn phụ thuộc số epoch, bước cập nhật và thiết bị.

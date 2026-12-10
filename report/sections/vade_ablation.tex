@@ -1,0 +1,48 @@
+% Ghép đoạn này vào mục Thực nghiệm bằng \input{report/sections/vade_ablation}.
+\subsection{Ablation khởi tạo tâm cụm}
+\label{sec:vade-ablation}
+
+\textbf{Thiết kế theo cặp.}
+Thí nghiệm dùng 70.000 ảnh MNIST, $K=10$, không gian ẩn 10 chiều và ba seed $42$, $123$, $2026$. Với mỗi seed, hai nhánh dùng cùng một checkpoint AE đã pretrain 50 epoch. Nhóm fit một GMM đường chéo lên embedding của AE rồi nhân bản trạng thái khởi tạo. Nhánh GMM giữ các tâm đã fit. Nhánh ngẫu nhiên thay riêng tâm bằng $K$ embedding lấy không hoàn lại. Trọng số hỗn hợp và phương sai ban đầu vẫn lấy từ cùng GMM. Sau khởi tạo, mọi tham số được cập nhật bằng cùng mục tiêu ELBO, với cùng thứ tự batch, seed lấy mẫu và ngân sách 100 epoch. Mỗi nhánh dùng một optimizer mới. Checkpoint được chọn theo ELBO, rồi dùng posterior mean để tính ACC Hungarian, NMI và ARI.
+
+\begin{table}[!t]
+\caption{Ablation trên MNIST, trung bình $\pm$ độ lệch chuẩn mẫu qua ba seed.}
+\label{tab:vade-ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\hline
+Tâm ban đầu & ACC (\%) & NMI & ARI \\
+\hline
+GMM & $78{,}06\pm4{,}26$ & $0{,}799\pm0{,}040$ & $0{,}705\pm0{,}061$ \\
+Ngẫu nhiên & $69{,}08\pm5{,}15$ & $0{,}742\pm0{,}053$ & $0{,}598\pm0{,}080$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.46cm,y=0.73cm,font=\scriptsize]
+  \foreach \tick in {0,2,4,6,8,10,12} {
+    \draw[black!17] (\tick,0) -- (\tick,3.45);
+    \node[anchor=north] at (\tick,0) {\tick};
+  }
+  \draw[black!65] (0,0) -- (12,0);
+  \node[anchor=east,font=\scriptsize\bfseries] at (-0.25,3.45) {Seed};
+  \foreach \seed/\deltaacc/\shown/\row in {
+      42/10.30/{10,30}/3,123/9.17/{9,17}/2,2026/7.47/{7,47}/1} {
+    \node[anchor=east] at (-0.25,\row) {\seed};
+    \fill[blue!65!black] (0,\row-0.20) rectangle (\deltaacc,\row+0.20);
+    \node[anchor=west] at (\deltaacc,\row) {+\shown};
+  }
+  \node at (6,-0.62) {ACC GMM $-$ ACC ngẫu nhiên (điểm phần trăm)};
+\end{tikzpicture}
+\caption{Chênh lệch ACC theo cặp seed khi dùng tâm GMM. Mỗi thanh biểu diễn hiệu giữa hai lượt cùng seed.}
+\label{fig:vade-ablation-delta}
+\end{figure}
+
+\textbf{Kết quả.}
+Bảng~\ref{tab:vade-ablation} cho thấy GMM đạt ACC trung bình \(78{,}06\%\), cao hơn \(8{,}98\) điểm phần trăm. Hiệu ACC dương ở cả ba seed và nằm trong khoảng \(7{,}47\)--\(10{,}30\) điểm phần trăm (Hình~\ref{fig:vade-ablation-delta}). NMI và ARI cũng cao hơn ở cả ba cặp. Cả sáu checkpoint được chọn đều có đủ 10 cụm được gán ít nhất một ảnh, nên chênh lệch ACC vẫn xuất hiện khi số cụm có mẫu bằng nhau.
+
+ELBO tốt nhất trung bình của hai nhánh lần lượt là $-90{,}78$ và $-90{,}90$ nat/ảnh. Khoảng cách nhỏ về ELBO đi cùng mức chênh đáng kể về ACC trong thiết lập này. Phép thử chỉ thay tâm ban đầu nên cho thấy ảnh hưởng của tâm trong điều kiện các tham số GMM còn lại được giữ cố định lúc khởi tạo. Mức chênh quan sát được giới hạn ở MNIST, $K=10$ và ba seed. Sáu bộ số liệu cùng lịch sử ELBO và link run được lưu trong repo.\footnote{\href{https://github.com/DankDaPancake/CSC14004-group4-vade-clustering/blob/be048f4/docs/gmm_init_ablation.md}{Kết quả ablation theo seed và các run W\&B}.}
