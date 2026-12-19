@@ -1,0 +1,153 @@
+{
+  "version": "1",
+  "metadata": {
+    "marimo_version": "0.26.0",
+    "script_metadata_hash": null
+  },
+  "cells": [
+    {
+      "id": "Hbol",
+      "code_hash": "87c032c66da29f7c0ed6d2b3e82edade",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "MJUe",
+      "code_hash": "b24f5c2ee75472fb483b4a175786493a",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h1 id=\"01-benchmark-mnist-tai-hien-bang-2-vade-07\">01 \u2014 Benchmark MNIST: t\u00e1i hi\u1ec7n B\u1ea3ng 2 (VADE-07)</h1>\n<span class=\"paragraph\">\u0110\u00e1nh gi\u00e1 <strong>GMM</strong>, <strong>AE+GMM</strong>, <strong>VAE+GMM</strong> v\u00e0 <strong>VaDE</strong> tr\u00ean <strong>70.000 \u1ea3nh MNIST</strong>\n(train + test), <marimo-tex class=\"arithmatex\">||(K = 10||)</marimo-tex>, theo <code>docs/mnist_protocol.md</code> \u00a72.2 v\u00e0 \u00a73.</span>\n<span class=\"paragraph\"><strong>Giao th\u1ee9c.</strong> Nh\u00e3n th\u1eadt ch\u1ec9 \u0111\u01b0\u1ee3c d\u00f9ng \u1edf b\u01b0\u1edbc t\u00ednh ACC/NMI/ARI. M\u1ed7i ph\u01b0\u01a1ng ph\u00e1p ch\u1ea1y v\u1edbi\nc\u00e1c seed <code>42, 123, 2026</code> v\u00e0 b\u00e1o <code>trung b\u00ecnh \u00b1 \u0111\u1ed9 l\u1ec7ch chu\u1ea9n m\u1eabu</code>. Sai l\u1ec7ch t\u01b0\u01a1ng \u0111\u1ed1i\n<marimo-tex class=\"arithmatex\">||(\\delta_{rel} = |ACC_{nh\u00f3m} - ACC_{paper}| / ACC_{paper} \\times 100||)</marimo-tex> t\u00ednh tr\u00ean ACC trung b\u00ecnh.</span>\n<table>\n<thead>\n<tr>\n<th>Ph\u01b0\u01a1ng ph\u00e1p</th>\n<th>C\u00e1ch l\u00e0m</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>GMM</td>\n<td><code>GaussianMixture(K, diag)</code> tr\u1ef1c ti\u1ebfp tr\u00ean 784 pixel</td>\n</tr>\n<tr>\n<td>AE+GMM</td>\n<td>AE pretrain c\u1ee7a ch\u00ednh <code>fit_vade</code> (#6) \u2192 GMM <code>diag, n_init=20</code> tr\u00ean latent (c\u00f9ng AE m\u00e0 VaDE d\u00f9ng \u0111\u1ec3 kh\u1edfi t\u1ea1o)</td>\n</tr>\n<tr>\n<td>VAE+GMM</td>\n<td>VAE c\u00f9ng ki\u1ebfn tr\u00fac, prior <marimo-tex class=\"arithmatex\">||(\\mathcal{N}(0, I)||)</marimo-tex>, Bernoulli decoder \u2192 GMM tr\u00ean <marimo-tex class=\"arithmatex\">||(\\tilde{\\mu}||)</marimo-tex></td>\n</tr>\n<tr>\n<td>VaDE</td>\n<td><code>vade.training.fit_vade</code> (#6), c\u1ea5u h\u00ecnh <code>configs/mnist_vade_&lt;mode&gt;.json</code>, ch\u1ecdn checkpoint theo ELBO, \u0111\u00e1nh gi\u00e1 v\u1edbi <marimo-tex class=\"arithmatex\">||(z = \\tilde{\\mu}||)</marimo-tex></td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><strong>C\u1ea5u h\u00ecnh ch\u1ea1y</strong> qua bi\u1ebfn m\u00f4i tr\u01b0\u1eddng: <code>VADE_BENCH_MODE</code> (<code>full</code> m\u1eb7c \u0111\u1ecbnh | <code>smoke</code>),\n<code>VADE_SEEDS</code> (m\u1eb7c \u0111\u1ecbnh <code>42,123,2026</code>), <code>WANDB_MODE</code> (<code>offline</code> m\u1eb7c \u0111\u1ecbnh | <code>online</code>).\nK\u1ebft qu\u1ea3 t\u1eebng (ph\u01b0\u01a1ng ph\u00e1p, seed) \u0111\u01b0\u1ee3c l\u01b0u d\u1ea1ng JSON (k\u00e8m link W&amp;B): b\u1ea3n <code>full</code> \u1edf\n<code>results/01_mnist_benchmark/full/</code> (c\u00f3 trong repo, n\u00ean Run All hi\u1ec3n th\u1ecb ngay b\u1ea3ng \u0111\u00e3 c\u00f4ng b\u1ed1),\nb\u1ea3n <code>smoke</code> \u1edf <code>outputs/01_mnist_benchmark/smoke/</code>. \u0110\u1eb7t <code>VADE_BENCH_OUTPUT</code> th\u00e0nh m\u1ed9t th\u01b0 m\u1ee5c m\u1edbi \u0111\u1ec3 hu\u1ea5n luy\u1ec7n l\u1ea1i.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "vblA",
+      "code_hash": "4d2765b9144f4ca2f6e9572effe6fe24",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "mode=full seeds=[42, 123, 2026] device=cpu wandb=disabled\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "bkHC",
+      "code_hash": "ccea9b24e33dc1343ff579bd56ab5147",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": [
+        {
+          "type": "stream",
+          "name": "stdout",
+          "text": "torch.Size([70000, 784]) torch.Size([70000])\n",
+          "mimetype": "text/plain"
+        }
+      ]
+    },
+    {
+      "id": "lEQa",
+      "code_hash": "3e20717841fd57c725b74a9e59f61285",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "PKri",
+      "code_hash": "4376d980372f817604936dce4af7035c",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/plain": ""
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "Xref",
+      "code_hash": "aca4de829e813dbe01f322085f1955f3",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"bang-2-mnist-k-10-3-seed-42-123-2026\">B\u1ea3ng 2 \u2014 MNIST, <marimo-tex class=\"arithmatex\">||(K = 10||)</marimo-tex> (3 seed: 42, 123, 2026)</h2>\n<table>\n<thead>\n<tr>\n<th>Ph\u01b0\u01a1ng ph\u00e1p</th>\n<th style=\"text-align: right;\">ACC nh\u00f3m (%)</th>\n<th style=\"text-align: right;\">NMI</th>\n<th style=\"text-align: right;\">ARI</th>\n<th style=\"text-align: right;\">ACC paper (%)</th>\n<th style=\"text-align: right;\">Sai l\u1ec7ch t\u01b0\u01a1ng \u0111\u1ed1i (%)</th>\n<th>W&amp;B</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>GMM</td>\n<td style=\"text-align: right;\">39.91 \u00b1 2.32</td>\n<td style=\"text-align: right;\">0.3074 \u00b1 0.0177</td>\n<td style=\"text-align: right;\">0.1981 \u00b1 0.0134</td>\n<td style=\"text-align: right;\">53.73</td>\n<td style=\"text-align: right;\">25.72</td>\n<td><a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/5na94ka6\" rel=\"noopener noreferrer\" target=\"_blank\">s42</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/sqlm14ek\" rel=\"noopener noreferrer\" target=\"_blank\">s123</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/i79ocj4w\" rel=\"noopener noreferrer\" target=\"_blank\">s2026</a></td>\n</tr>\n<tr>\n<td>AE+GMM</td>\n<td style=\"text-align: right;\">72.82 \u00b1 4.82</td>\n<td style=\"text-align: right;\">0.6837 \u00b1 0.0235</td>\n<td style=\"text-align: right;\">0.5862 \u00b1 0.0429</td>\n<td style=\"text-align: right;\">82.18</td>\n<td style=\"text-align: right;\">11.39</td>\n<td><a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/h8btpv1b\" rel=\"noopener noreferrer\" target=\"_blank\">s42</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/ijcsws8d\" rel=\"noopener noreferrer\" target=\"_blank\">s123</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/b1x47ja7\" rel=\"noopener noreferrer\" target=\"_blank\">s2026</a></td>\n</tr>\n<tr>\n<td>VAE+GMM</td>\n<td style=\"text-align: right;\">50.21 \u00b1 4.75</td>\n<td style=\"text-align: right;\">0.4288 \u00b1 0.0202</td>\n<td style=\"text-align: right;\">0.2912 \u00b1 0.0293</td>\n<td style=\"text-align: right;\">72.94</td>\n<td style=\"text-align: right;\">31.17</td>\n<td><a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/f1ueqfyk\" rel=\"noopener noreferrer\" target=\"_blank\">s42</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/tuctlu4w\" rel=\"noopener noreferrer\" target=\"_blank\">s123</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/g4f6p058\" rel=\"noopener noreferrer\" target=\"_blank\">s2026</a></td>\n</tr>\n<tr>\n<td>VaDE</td>\n<td style=\"text-align: right;\">82.02 \u00b1 4.61</td>\n<td style=\"text-align: right;\">0.8050 \u00b1 0.0103</td>\n<td style=\"text-align: right;\">0.7264 \u00b1 0.0315</td>\n<td style=\"text-align: right;\">94.46</td>\n<td style=\"text-align: right;\">13.17</td>\n<td><a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/hbwmarvf\" rel=\"noopener noreferrer\" target=\"_blank\">s42</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/df9ir3h7\" rel=\"noopener noreferrer\" target=\"_blank\">s123</a>, <a href=\"https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/im1120jg\" rel=\"noopener noreferrer\" target=\"_blank\">s2026</a></td>\n</tr>\n<tr>\n<td>DEC</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">84.30\u2020</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td>ch\u1ec9 tr\u00edch d\u1eabn</td>\n</tr>\n<tr>\n<td>AAE</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">83.48</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td>ch\u1ec9 tr\u00edch d\u1eabn</td>\n</tr>\n<tr>\n<td>LDMGI</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td style=\"text-align: right;\">84.09\u2020</td>\n<td style=\"text-align: right;\">\u2014</td>\n<td>ch\u1ec9 tr\u00edch d\u1eabn</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\"><em>\u2020 Theo B\u1ea3ng 2 c\u1ee7a paper (l\u1ea5y t\u1eeb Xie et al., 2016). DEC/AAE/LDMGI ch\u1ec9 tr\u00edch d\u1eabn, nh\u00f3m kh\u00f4ng t\u1ef1 ch\u1ea1y. NMI/ARI kh\u00f4ng c\u00f3 trong B\u1ea3ng 2 n\u00ean ch\u1ec9 b\u00e1o cho ph\u01b0\u01a1ng ph\u00e1p nh\u00f3m ch\u1ea1y.</em></span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "SFPL",
+      "code_hash": "75790ccca714230f7d7f44ae21aae814",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><span class=\"paragraph\"><strong>Ch\u1ecdn theo ELBO trong ba seed:</strong> seed <code>2026</code> c\u00f3 ELBO t\u1ed1t nh\u1ea5t (-90.80) \u2192 ACC 77.91%. ELBO gi\u1eefa c\u00e1c seed ch\u00eanh r\u1ea5t \u00edt n\u00ean ch\u1ecdn theo ELBO kh\u00f4ng b\u1ea3o \u0111\u1ea3m ACC cao nh\u1ea5t.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "BYtC",
+      "code_hash": "bcfc4b8d0e1b3ee4e3833c59c3dc036b",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/html": "<marimo-ui-element object-id='BYtC-0' random-id='25db9548-3d30-b389-3ba9-29e094e4204c'><marimo-table data-initial-value='&#91;&#93;' data-label='&quot;&#92;u003cspan class=&#92;&quot;markdown prose dark:prose-invert contents&#92;&quot;&#92;u003e&#92;u003cspan class=&#92;&quot;paragraph&#92;&quot;&#92;u003eK\u1ebft qu\u1ea3 chi ti\u1ebft t\u1eebng seed&#92;u003c/span&#92;u003e&#92;u003c/span&#92;u003e&quot;' data-data='&quot;&#91;{&#92;&quot;method&#92;&quot;:&#92;&quot;GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:42,&#92;&quot;acc&#92;&quot;:0.41015714285714283,&#92;&quot;nmi&#92;&quot;:0.2940573140218633,&#92;&quot;ari&#92;&quot;:0.19536664042025306,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:83.6,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/5na94ka6&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:123,&#92;&quot;acc&#92;&quot;:0.3725,&#92;&quot;nmi&#92;&quot;:0.30056098524648905,&#92;&quot;ari&#92;&quot;:0.18635973614006282,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:95.8,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/sqlm14ek&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:2026,&#92;&quot;acc&#92;&quot;:0.41468571428571427,&#92;&quot;nmi&#92;&quot;:0.3274936609117196,&#92;&quot;ari&#92;&quot;:0.2127179633518854,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:99.3,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/i79ocj4w&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;VAE+GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:42,&#92;&quot;acc&#92;&quot;:0.5443142857142858,&#92;&quot;nmi&#92;&quot;:0.4470076197864046,&#92;&quot;ari&#92;&quot;:0.3161817056340246,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:191.0,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/f1ueqfyk&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;VAE+GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:123,&#92;&quot;acc&#92;&quot;:0.5112,&#92;&quot;nmi&#92;&quot;:0.43235035676204253,&#92;&quot;ari&#92;&quot;:0.2984666860785409,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:205.2,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/tuctlu4w&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;VAE+GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:2026,&#92;&quot;acc&#92;&quot;:0.4507285714285714,&#92;&quot;nmi&#92;&quot;:0.40698320110208397,&#92;&quot;ari&#92;&quot;:0.258913561050325,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:212.0,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/g4f6p058&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;AE+GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:42,&#92;&quot;acc&#92;&quot;:0.7285,&#92;&quot;nmi&#92;&quot;:0.6674833636693374,&#92;&quot;ari&#92;&quot;:0.565842330143223,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:10.5,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/h8btpv1b&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;VaDE&#92;&quot;,&#92;&quot;seed&#92;&quot;:42,&#92;&quot;acc&#92;&quot;:0.8116,&#92;&quot;nmi&#92;&quot;:0.7962752596133167,&#92;&quot;ari&#92;&quot;:0.7194713782102016,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:1071.7,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/hbwmarvf&#92;&quot;,&#92;&quot;final_elbo&#92;&quot;:-90.86539144243513},{&#92;&quot;method&#92;&quot;:&#92;&quot;AE+GMM&#92;&quot;,&#92;&quot;seed&#92;&quot;:123,&#92;&quot;acc&#92;&quot;:0.7763285714285715,&#92;&quot;nmi&#92;&quot;:0.7106878712955719,&#92;&quot;ari&#92;&quot;:0.6354620383376591,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:14.8,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/ijcsws8d&#92;&quot;},{&#92;&quot;method&#92;&quot;:&#92;&quot;VaDE&#92;&quot;,&#92;&quot;seed&#92;&quot;:123,&#92;&quot;acc&#92;&quot;:0.8700285714285714,&#92;&quot;nmi&#92;&quot;:0.8163958103809986,&#92;&quot;ari&#92;&quot;:0.7607280825675282,&#92;&quot;active_clusters&#92;&quot;:10,&#92;&quot;seconds&#92;&quot;:935.2,&#92;&quot;wandb_url&#92;&quot;:&#92;&quot;https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/df9ir3h7&#92;&quot;,&#92;&quot;final_elbo&#92;&quot;:-90.83483980451311}&#93;&quot;' data-total-rows='12' data-total-columns='9' data-max-columns='50' data-banner-text='&quot;&quot;' data-pagination='true' data-page-size='10' data-selection='&quot;multi&quot;' data-show-filters='false' data-show-download='true' data-show-search='true' data-show-column-summaries='true' data-show-data-types='true' data-show-page-size-selector='true' data-show-column-explorer='true' data-show-chart-builder='true' data-row-headers='&#91;&#93;' data-hidden-columns='&#91;&#93;' data-has-stable-row-id='false' data-lazy='false' data-preload='false'></marimo-table></marimo-ui-element>"
+          }
+        }
+      ],
+      "console": []
+    },
+    {
+      "id": "RGSE",
+      "code_hash": "e31acfe3d8e51718b53698240d496308",
+      "outputs": [
+        {
+          "type": "data",
+          "data": {
+            "text/markdown": "<span class=\"markdown prose dark:prose-invert contents\"><h2 id=\"phan-tich-cac-luot-full-a-cong-bo-so-voi-bai-bao\">Ph\u00e2n t\u00edch c\u00e1c l\u01b0\u1ee3t full \u0111\u00e3 c\u00f4ng b\u1ed1 so v\u1edbi b\u00e0i b\u00e1o</h2>\n<ul>\n<li><strong>S\u1ed1 l\u1ea7n kh\u1edfi t\u1ea1o v\u00e0 c\u00e1ch ch\u1ecdn k\u1ebft qu\u1ea3.</strong> Paper ch\u1ea1y 10 l\u1ea7n kh\u1edfi t\u1ea1o ng\u1eabu nhi\u00ean v\u00e0 b\u00e1o\n  l\u1ea7n c\u00f3 h\u00e0m m\u1ee5c ti\u00eau t\u1ed1t nh\u1ea5t (\u00a74.3); nh\u00f3m b\u00e1o <code>trung b\u00ecnh \u00b1 \u0111\u1ed9 l\u1ec7ch chu\u1ea9n m\u1eabu</code> tr\u00ean 3 seed, n\u00ean con s\u1ed1 c\u1ee7a\n  nh\u00f3m th\u01b0\u1eddng th\u1ea5p h\u01a1n v\u00e0 c\u00f3 ph\u01b0\u01a1ng sai.</li>\n<li><strong>GMM tr\u00ean pixel.</strong> GMM <code>diag</code> tr\u00ean 784 chi\u1ec1u r\u1ea5t nh\u1ea1y v\u1edbi kh\u1edfi t\u1ea1o v\u00e0 c\u00e1c pixel g\u1ea7n nh\u01b0\n  h\u1eb1ng s\u1ed1 \u1edf vi\u1ec1n \u1ea3nh (ph\u01b0\u01a1ng sai ch\u1ec9 c\u00f2n <code>reg_covar</code>); paper kh\u00f4ng n\u00eau c\u1ea5u h\u00ecnh GMM.</li>\n<li><strong>AE+GMM.</strong> Paper d\u00f9ng Stacked AE pretrain ki\u1ec3u DEC; nh\u00f3m hu\u1ea5n luy\u1ec7n AE end-to-end\n  50 epoch v\u1edbi BCE. AE+GMM d\u00f9ng c\u00f9ng AE v\u1edbi VaDE. Hai ph\u00e9p fit GMM c\u00f3 th\u1ec3\n  kh\u00e1c nhau v\u00ec c\u00e1ch chuy\u1ec3n ki\u1ec3u s\u1ed1 c\u1ee7a embedding.</li>\n<li><strong>VAE+GMM.</strong> Prior chu\u1ea9n \u0111\u01a1n c\u00f3 th\u1ec3 l\u00e0m c\u00e1c l\u1edbp ch\u1ed3ng l\u1ea5n. Th\u1ee9 h\u1ea1ng th\u1ea5p h\u01a1n\n  AE+GMM tr\u00ean ba seed ph\u00f9 h\u1ee3p v\u1edbi B\u1ea3ng 2 nh\u01b0ng ch\u01b0a \u0111\u1ee7 \u0111\u1ec3 quy nguy\u00ean nh\u00e2n cho prior.\n  B\u1ea3n ch\u1ea1y g\u1ed1c \u0111\u1eb7t seed trong h\u00e0m train, sau khi t\u1ea1o VAE. B\u1ea3n ch\u1ea1y l\u1ea1i \u0111\u1eb7t seed\n  tr\u01b0\u1edbc c\u1ea3 b\u01b0\u1edbc t\u1ea1o tr\u1ecdng s\u1ed1. JSON v\u00e0 run \u0111\u00e3 c\u00f4ng b\u1ed1 v\u1eabn \u0111\u01b0\u1ee3c gi\u1eef nguy\u00ean.</li>\n<li><strong>VaDE.</strong> \u0110\u00e1nh gi\u00e1 sau khi ch\u1ecdn checkpoint theo ELBO. Trung b\u00ecnh tr\u00ean ba seed\n  \u0111\u1ea1t 82,02%, th\u1ea5p h\u01a1n 12,44 \u0111i\u1ec3m ph\u1ea7n tr\u0103m so v\u1edbi 94,46% c\u1ee7a b\u00e0i b\u00e1o.</li>\n</ul>\n<h2 id=\"oi-chieu-ma-tac-gia-slim1017vade\">\u0110\u1ed1i chi\u1ebfu m\u00e3 t\u00e1c gi\u1ea3 (<a href=\"https://github.com/slim1017/VaDE\" rel=\"noopener noreferrer\" target=\"_blank\">slim1017/VaDE</a>)</h2>\n<span class=\"paragraph\">B\u1ea3n g\u1ed1c ph\u1ee5 thu\u1ed9c Theano, Keras 1.1.0 c\u00f3 s\u1eeda \u0111\u1ed5i v\u00e0 API scikit-learn c\u0169.\nNh\u00f3m t\u1ef1 vi\u1ebft ph\u00e9p suy lu\u1eadn \u0111\u1ed9c l\u1eadp trong <code>scripts/check_author_weights.py</code>\n\u0111\u1ec3 ki\u1ec3m tra tr\u1ecdng s\u1ed1 c\u00f4ng b\u1ed1. Tr\u00ean 70.000 \u1ea3nh, k\u1ebft qu\u1ea3 l\u00e0 66.123 \u1ea3nh kh\u1edbp nh\u00e3n\n(94,46%). \u0110\u00e2y l\u00e0 ki\u1ec3m tra checkpoint, ch\u01b0a hu\u1ea5n luy\u1ec7n l\u1ea1i m\u00f4i tr\u01b0\u1eddng g\u1ed1c.\nTr\u1ecdng s\u1ed1 t\u00e1c gi\u1ea3 kh\u00f4ng tham gia b\u1ea5t c\u1ee9 l\u01b0\u1ee3t hu\u1ea5n luy\u1ec7n n\u00e0o c\u1ee7a nh\u00f3m.</span>\n<table>\n<thead>\n<tr>\n<th>H\u1ea1ng m\u1ee5c</th>\n<th>M\u00e3 t\u00e1c gi\u1ea3 (MNIST)</th>\n<th>Nh\u00f3m</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>D\u1eef li\u1ec7u</td>\n<td>70.000 \u1ea3nh (train + test), chia 255</td>\n<td>Gi\u1ed1ng</td>\n</tr>\n<tr>\n<td>Ki\u1ebfn tr\u00fac</td>\n<td><code>784-500-500-2000-10</code>, ReLU, Sigmoid \u0111\u1ea7u ra</td>\n<td>Gi\u1ed1ng</td>\n</tr>\n<tr>\n<td>Pretrain AE</td>\n<td>N\u1ea1p tr\u1ecdng s\u1ed1 c\u00f3 s\u1eb5n <code>pretrain_weights/ae_mnist_weights.h5</code></td>\n<td>T\u1ef1 hu\u1ea5n luy\u1ec7n AE end-to-end 50 epoch</td>\n</tr>\n<tr>\n<td>Kh\u1edfi t\u1ea1o GMM</td>\n<td><code>mixture.GMM(diag)</code> m\u1eb7c \u0111\u1ecbnh (1 l\u1ea7n kh\u1edfi t\u1ea1o); ch\u1ec9 g\u00e1n <marimo-tex class=\"arithmatex\">||(\\mu_c, \\sigma_c^2||)</marimo-tex>, gi\u1eef <marimo-tex class=\"arithmatex\">||(\\pi||)</marimo-tex> \u0111\u1ec1u</td>\n<td><code>GaussianMixture(diag, n_init=20)</code>, g\u00e1n c\u1ea3 <marimo-tex class=\"arithmatex\">||(\\pi||)</marimo-tex></td>\n</tr>\n<tr>\n<td>Tham s\u1ed1 <marimo-tex class=\"arithmatex\">||(\\pi||)</marimo-tex></td>\n<td>H\u1ecdc tr\u1ef1c ti\u1ebfp (kh\u00f4ng qua softmax)</td>\n<td><code>pi_logits</code> + softmax</td>\n</tr>\n<tr>\n<td>Optimizer</td>\n<td>Adam <code>lr=0.002</code>, <code>epsilon=1e-4</code> cho m\u1ea1ng v\u00e0 GMM</td>\n<td>Adam <code>lr=2e-3</code></td>\n</tr>\n<tr>\n<td>Gi\u1ea3m lr</td>\n<td>\u00d70,9 m\u1ed7i 10 epoch, s\u00e0n <code>0.0002</code></td>\n<td><code>StepLR(10, 0.9)</code> (kh\u00f4ng c\u00f3 s\u00e0n)</td>\n</tr>\n<tr>\n<td>S\u1ed1 epoch VaDE</td>\n<td><strong>3000</strong></td>\n<td>100</td>\n</tr>\n<tr>\n<td>Theo d\u00f5i</td>\n<td>In ACC d\u00f9ng nh\u00e3n th\u1eadt m\u1ed7i epoch</td>\n<td>Ch\u1ecdn theo ELBO, ch\u1ec9 ch\u1ea5m ACC sau hu\u1ea5n luy\u1ec7n</td>\n</tr>\n</tbody>\n</table>\n<span class=\"paragraph\">Hai gi\u1ea3 thuy\u1ebft c\u1ea7n ki\u1ec3m ch\u1ee9ng ri\u00eang l\u00e0 <strong>AE pretrain c\u00f3 s\u1eb5n</strong> (ch\u1ea5t l\u01b0\u1ee3ng kh\u1edfi t\u1ea1o) v\u00e0\n<strong>ng\u00e2n s\u00e1ch 3000 epoch</strong> so v\u1edbi 100 epoch c\u1ee7a nh\u00f3m.</span></span>"
+          }
+        }
+      ],
+      "console": []
+    }
+  ]
+}

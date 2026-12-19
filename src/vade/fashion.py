@@ -113,7 +113,10 @@ def run_pixel_gmm(images, labels, config, out_dir, mode):
 
 
 def run_vade_and_ae(images, labels, config, out_dir, mode):
-    """One ``fit_vade`` → VaDE result + AE+GMM result on the same pretrained AE."""
+    """Train on images with config, scoring only the final predictions with labels.
+
+    mode controls W&B. Write JSON under out_dir and return [AE+GMM, VaDE]
+    records, reusing both together when the cached settings match."""
     seed = config["seed"]
     paths = [out_dir / f"{m}_seed{seed}.json" for m in ("ae_gmm", "vade")]
     tags = ["fashion-mnist", config["mode"]]

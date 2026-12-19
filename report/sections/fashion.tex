@@ -1,0 +1,47 @@
+\subsection{Dữ liệu mới từ Fashion-MNIST}
+\label{sec:fashion}
+Giữ kích thước ảnh, số lớp, số mẫu và cấu hình mạng như MNIST giúp giảm số yếu tố đồng thời thay đổi. Tuy vậy, ảnh sản phẩm có những vùng xám liên tục và cấu trúc bên trong phức tạp hơn nét chữ. Chẳng hạn hai kiểu giày có thể có cùng đường bao nhưng khác ở phần cổ giày. Bộ giải mã tối ưu tổng sai số trên 784 pixel có thể dành nhiều năng lực cho đường bao và mức sáng hơn là chi tiết nhỏ phân biệt lớp.
+
+Bảng~\ref{tab:fashion} cho thấy GMM trên pixel đạt ACC cao hơn kết quả MNIST khoảng $9{,}31$ \pp. Vì vậy không thể kết luận rằng mọi mô hình đều gặp khó khăn hơn trên bộ dữ liệu mới. Trong khi đó, khoảng cách từ GMM đến AE+GMM chỉ còn $5{,}30$ \pp{} và lợi thế ACC trung bình của VaDE so với AE+GMM trên chữ số không còn xuất hiện.
+
+\begin{table}[!t]
+\centering
+\caption{Ba phương pháp trên Fashion-MNIST với $K=10$, trung bình và độ lệch chuẩn mẫu qua ba seed.}
+\label{tab:fashion}
+\footnotesize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Phương pháp & ACC (\%) & NMI & ARI\\ \hline
+GMM & $49{,}23\pm3{,}73$ & $0{,}5163\pm0{,}0143$ & $0{,}3598\pm0{,}0197$\\
+AE+GMM & $54{,}53\pm1{,}07$ & $0{,}5641\pm0{,}0063$ & $0{,}4081\pm0{,}0065$\\
+VaDE & $54{,}31\pm4{,}34$ & $0{,}5959\pm0{,}0240$ & $0{,}4184\pm0{,}0338$\\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\figdata{paired}
+\caption{So sánh theo cặp từ cùng AE trên từng bộ dữ liệu. Mỗi đường nối hai kết quả có cùng seed trong một tập. Hai ô dùng chung trục tung.}
+\label{fig:paired}
+\end{figure*}
+
+\textbf{Mức độ nhất quán theo seed.}
+Hình~\ref{fig:paired} chỉ ra vì sao chỉ xét hai trung bình là chưa đủ. Chênh lệch ACC của VaDE so với AE+GMM trên Fashion-MNIST lần lượt là $-4{,}33$, $+1{,}50$ và $+2{,}16$ \pp. Mức giảm ở seed 42 lớn hơn tổng hai mức tăng còn lại. Trung bình hiệu là $-0{,}22$ \pp, trong khi độ lệch chuẩn ACC của VaDE lớn khoảng bốn lần độ lệch chuẩn của AE+GMM. Với chi phí học thêm 100 epoch, bằng chứng về lợi ích của VaDE theo ACC trên tập này còn yếu.
+
+Nếu quan tâm đến thông tin về nhãn được giữ lại, VaDE cải thiện NMI ở cả ba seed. ARI trung bình cao hơn khoảng $0{,}0103$, nhưng ARI chỉ tăng ở seed 2026. Ở seed 123 chẳng hạn, ACC tăng từ $54{,}00\%$ lên $55{,}50\%$ trong khi ARI giảm từ $0{,}4076$ xuống $0{,}4039$. Sự khác nhau giữa phép ghép nhãn và cách đếm cặp cần được kiểm tra trên các hàng cụ thể.
+
+\begin{figure*}[!t]
+\centering
+\figdata{fashion}
+\caption{Ảnh đại diện và tỷ lệ nhãn trong từng cụm của VaDE trên Fashion-MNIST ở seed 42. Các cột 0--9 lần lượt là áo phông, quần dài, áo chui đầu, váy liền, áo khoác, dép xăng đan, áo sơ mi, giày thể thao, túi và bốt cổ ngắn. Quy ước màu và ngưỡng như Hình~\ref{fig:digits}.}
+\label{fig:fashion}
+\end{figure*}
+
+\textbf{Một lớp bị chia đôi.}
+Hình~\ref{fig:fashion} sử dụng seed đầu tiên theo thứ tự đã định trong notebook 04. C1 có $3\,666$ túi trong $3\,960$ ảnh, C8 có $2\,925$ túi trong $3\,114$ ảnh. Cả hai hàng đều có trên $92\%$ túi và cùng bao phủ $6\,591$ trong $7\,000$ ảnh túi, tức $94{,}16\%$ của lớp. Dù vậy, ghép một--một chỉ cho phép một hàng nhận nhãn túi. Với toàn bộ ma trận, bỏ ràng buộc một--một cho ACC nhiều--một $55{,}71\%$ so với $49{,}50\%$. Mức tăng này bao gồm các lớp khác ngoài túi.
+
+\textbf{Nhiều lớp có cùng đường bao.}
+C6 chứa $5\,522$ áo chui đầu, $5\,068$ áo khoác và $3\,050$ áo sơ mi trong $14\,344$ ảnh. Ba loại này chiếm hơn $95\%$ cụm nhưng riêng loại phổ biến nhất chỉ chiếm $38{,}5\%$. Trong nhóm giày dép, C4 có $5\,407$ giày thể thao và $3\,155$ dép xăng đan. Những ví dụ cho thấy ngay cả phép ghép nhiều--một cũng chưa giải quyết được sự pha trộn bên trong một cụm.
+
+Để kiểm tra mức độ phụ thuộc vào lựa chọn ảnh minh họa, nhóm xem thêm các bảng đếm của hai seed còn lại. Ở seed 2026, hai cụm có túi là lớp đa số chứa $3\,115$ và $3\,037$ ảnh túi. Ở seed 123 chỉ còn một cụm có túi là lớp đa số. Vì thế, tách túi là một kiểu lỗi lặp lại trong hai lần chạy, chưa phải tính chất tất yếu của dữ liệu. Chỉ số cụm ở các seed là độc lập nên phép đối chiếu dựa trên nhãn đa số thay vì số thứ tự hàng.

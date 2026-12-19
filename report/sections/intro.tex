@@ -1,0 +1,32 @@
+\begin{abstract}
+Hai ảnh có nét bút gần nhau có thể biểu diễn hai chữ số khác nhau. Ngược lại, cùng một chữ số có thể được viết theo nhiều kiểu. Vì thế, khoảng cách giữa các điểm ảnh thường phản ánh những khác biệt mà người phân cụm muốn bỏ qua. Variational Deep Embedding (VaDE) của Jiang và cộng sự, công bố tại IJCAI 2017, giải quyết bài toán này bằng cách học đồng thời biểu diễn của ảnh và phân phối của từng cụm. Nhóm tự cài đặt mô hình bằng PyTorch, tái hiện phép so sánh trên MNIST và khảo sát hiện tượng gộp, tách cụm khi thay đổi số thành phần của mô hình hỗn hợp Gaussian.
+
+Trên 70.000 ảnh MNIST, với ba hạt giống ngẫu nhiên, độ chính xác phân cụm sau ghép nhãn tối ưu của VaDE đạt trung bình $82{,}02\%$, cao hơn $9{,}20$ điểm phần trăm so với cách khớp hỗn hợp Gaussian trên biểu diễn của cùng bộ tự mã hóa. Mốc $94{,}46\%$ của bài báo được xác nhận khi suy luận độc lập từ trọng số tác giả công bố. Khoảng cách giữa hai kết quả cho thấy cần phân biệt việc kiểm tra một mô hình đã học với khả năng tái huấn luyện mô hình đó. Khi tăng số cụm từ 7 lên 14, mô hình tách được nhiều nhóm ảnh đồng nhất hơn nhưng có thể chia một chữ số thành nhiều cụm.
+
+Nhóm thực hiện thêm hai phép thử. Thứ nhất, giữ cố định bộ mã hóa ban đầu, trọng số hỗn hợp và phương sai, thay tâm đã khớp bằng các biểu diễn ngẫu nhiên làm độ chính xác giảm trung bình $8{,}98$ điểm phần trăm. Thứ hai, trên Fashion-MNIST, VaDE đạt $54{,}31\%$ so với $54{,}53\%$ của phương pháp hai giai đoạn. Hai độ đo dựa trên thông tin và cặp mẫu lại nghiêng về VaDE. Việc đọc đồng thời các độ đo và phân bố nhãn cho thấy một cụm thuần nhất vẫn có thể bị phạt nếu nhiều cụm cùng mô tả một lớp.
+\end{abstract}
+\begin{IEEEkeywords}
+phân cụm sâu, suy luận biến phân, hỗn hợp Gaussian, tái hiện thực nghiệm.
+\end{IEEEkeywords}
+
+\section{Bài toán và động lực}
+\subsection{Một biểu diễn tốt cho phân cụm cần giữ lại điều gì?}
+Xét một kho ảnh chưa có nhãn. Người dùng muốn tìm tất cả chữ số 1 dù nét bút thẳng hay nghiêng. Nếu đo khoảng cách trực tiếp trên lưới ảnh, một dịch chuyển nhỏ có thể làm thay đổi nhiều tọa độ cùng lúc. Với ảnh sản phẩm, hai chiếc áo cùng dáng có thể thuộc hai nhóm khác nhau do những chi tiết nhỏ ở cổ hoặc tay áo. Mức độ quan trọng của các chi tiết đó còn phụ thuộc vào cách người dùng định nghĩa lớp.
+
+Trong bài toán này, ta quan sát các vector ảnh và ấn định trước số cụm. Mỗi ảnh cần được gán một chỉ số cụm. Chỉ số này có thể hoán vị tùy ý, còn nhãn lớp nằm ngoài quy trình học. Người đánh giá dùng nhãn sau cùng để hỏi cấu trúc vừa tìm được gần với cách phân loại của con người đến đâu. Học không giám sát vì vậy có hai khó khăn riêng. Ta phải chọn một không gian biểu diễn trong đó các nhóm có thể phân biệt, rồi phải quyết định thế nào là một nhóm trong không gian đó.
+
+\subsection{Ba cách tiếp cận trước VaDE}
+\textbf{Mô hình hỗn hợp Gaussian.}
+Gaussian mixture model (GMM) mô tả dữ liệu bằng nhiều phân phối chuẩn. Mỗi thành phần có trọng số, tâm và hiệp phương sai. Thuật toán kỳ vọng--cực đại hóa (EM) luân phiên tính xác suất một điểm thuộc từng thành phần và ước lượng lại các tham số theo xác suất này \cite{dempster1977}. Cách gán mềm giữ lại thông tin về các điểm nằm gần biên. Tuy nhiên, nếu áp dụng GMM đường chéo trực tiếp lên ảnh, ta giả định các pixel độc lập có điều kiện khi biết thành phần. Nét bút liên kết nhiều pixel lân cận nên một thành phần như vậy khó biểu diễn mọi biến thể của một chữ số.
+
+\textbf{Học biểu diễn rồi phân cụm.}
+Bộ tự mã hóa (autoencoder, AE) nén ảnh thành một vector ngắn rồi dựng lại ảnh. Có thể lấy vector ấy làm đầu vào cho GMM. Cách tách hai bước giúp thay bộ phân cụm mà không cần học lại AE, nhưng sai số tái tạo thưởng cho việc giữ những chi tiết như bề dày nét bút. Nếu bộ mã hóa đã làm hai lớp chồng lấn, bước khớp GMM sau đó không thể điều chỉnh lại bộ mã hóa. Bộ tự mã hóa biến phân (variational autoencoder, VAE) thay vector cố định bằng một phân phối và điều chuẩn phân phối này theo một tiên nghiệm \cite{kingma2014}. Tiên nghiệm chuẩn đơn thường dùng trong VAE không quy định trực tiếp các thành phần ứng với cụm.
+
+\textbf{Học sâu với mục tiêu phân cụm.}
+Deep Embedded Clustering (DEC) \cite{xie2016dec} khởi đầu bằng một bộ mã hóa đã tiền huấn luyện. DEC gán mềm theo nhân Student dựa trên khoảng cách tới các tâm. Phân phối đích được tạo bằng cách tăng trọng số các gán có độ tin cậy cao và hiệu chỉnh theo tần suất cụm. Mạng cập nhật để đưa phân phối gán gần phân phối đích. Nhờ vậy, cấu trúc cụm có thể tác động ngược lên biểu diễn. Nếu những gán chắc chắn ban đầu lại sai về ngữ nghĩa, việc củng cố chúng có thể duy trì sai lệch. Sau tiền huấn luyện, mục tiêu này cũng không yêu cầu tái tạo ảnh từ từng cụm.
+
+\subsection{Đóng góp và câu hỏi tái hiện}
+Jiang và cộng sự \cite{jiang2017vade} đưa biến cụm vào quá trình sinh của VAE. Trước hết chọn một thành phần, sau đó chọn một điểm ẩn thuộc thành phần ấy, cuối cùng sinh ảnh từ điểm ẩn. Cùng một mô hình cho phép suy luận cụm từ ảnh hoặc lấy mẫu ảnh có điều kiện theo cụm. Hàm mục tiêu kết hợp khả năng tái tạo với mức độ phù hợp giữa biểu diễn và hỗn hợp. Đây là cơ chế để tín hiệu phân cụm đi ngược đến bộ mã hóa, trong khi bộ giải mã vẫn tham gia quá trình học.
+
+Nhóm chọn phạm vi cốt lõi. Với Bảng 2 của bài báo, câu hỏi là thứ hạng giữa bốn phương pháp trên MNIST có giữ nguyên và khoảng cách tuyệt đối còn bao nhiêu. Với Hình 6, câu hỏi là mô hình xử lý số cụm thiếu hoặc dư ra sao khi so với mười lớp. Hai thí nghiệm bổ sung lần lượt kiểm tra ảnh hưởng riêng của tâm khởi tạo và khả năng áp dụng quy trình trên dữ liệu thời trang. Nhóm không suy rộng kết quả sang các tập văn bản hay cảm biến trong bài báo, cũng chưa đánh giá chất lượng ảnh sinh bằng lấy mẫu.
+Có thể tách đóng góp của bài báo thành ba phần. Về lý thuyết, tác giả đưa ra phân phối chung cho ảnh, biểu diễn và nhãn cụm, rồi khai triển cận dưới biến phân để có mục tiêu học được. Về kỹ thuật, tác giả kết hợp tiền huấn luyện AE, khởi tạo GMM và cập nhật chung bằng lan truyền ngược. Về thực nghiệm, tác giả so sánh trên năm tập dữ liệu, khảo sát biểu diễn ẩn và minh họa ảnh sinh theo cụm. Hai phần sau giúp phân biệt khả năng tối ưu mô hình với khả năng giải thích nó qua các mẫu cụ thể.

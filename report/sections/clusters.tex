@@ -1,0 +1,45 @@
+\subsection{Tái hiện Hình 6 khi số cụm thay đổi}
+\label{sec:k}
+Câu hỏi ở đây là một thành phần Gaussian sẽ đại diện cho gì khi số thành phần không bằng số lớp. Nhóm dùng seed 2026 và ba giá trị $K=7,10,14$. Hình~\ref{fig:digits} ghép các ảnh điển hình với phân bố nhãn của toàn bộ thành viên trong cụm. Mỗi hàng bên trái gồm mười ảnh có xác suất gán cao nhất trong các ảnh được gán vào hàng đó. Xác suất được tính từ trung bình hậu nghiệm. Các ảnh này có thể rất giống nhau dù cụm còn chứa nhiều lớp khác, do đó cần đọc cùng hàng bên phải.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=.96\linewidth,height=.86\textheight,keepaspectratio]{report/figures/digits.pdf}
+\caption{Tái hiện Hình 6 của Jiang và cộng sự trên MNIST, seed 2026. Bên trái là ảnh thật của từng cụm, bên phải là tỷ lệ phần trăm nhãn 0--9 trong cùng cụm. Số được in từ ngưỡng 5\%, làm tròn tới phần trăm gần nhất. Màu đậm hơn biểu thị tỷ lệ cao hơn. Cụm được đánh số lại độc lập trong mỗi mô hình.}
+\label{fig:digits}
+\end{figure*}
+
+\textbf{Hai vai trò của $K=10$.}
+Để nối với Bảng~\ref{tab:seeds}, nhóm nạp lại bản lưu của seed 2026 từ thực nghiệm 01. Đây là mốc giữa của Hình~\ref{fig:digits}. Để xem riêng tác động của $K$, nhóm còn huấn luyện ba mô hình từ một AE chung, khởi động lại cùng nguồn ngẫu nhiên cho các lượt, giữ thứ tự batch và số epoch. Bảng~\ref{tab:k} trình bày hai hàng $K=10$ riêng. Cùng seed chưa đủ để đồng nhất hai quá trình tạo AE và trạng thái ngẫu nhiên khi bước vào huấn luyện VaDE.
+
+\begin{table}[!t]
+\centering
+\caption{MNIST theo số cụm. Hai cột ACC theo \eqref{eq:acc} và \eqref{eq:purity} tính theo \%. Ba hàng cuối dùng cùng AE.}
+\label{tab:k}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\hline
+$K$ & ACC & ACC đa & NMI & ARI & ELBO\\ \hline
+10 (mốc) & 77,91 & 79,56 & 0,8024 & 0,6989 & $-90{,}80$\\ \hline
+7 & 67,56 & 67,56 & 0,7512 & 0,5902 & $-90{,}94$\\
+10 & 75,17 & 80,55 & 0,7831 & 0,6782 & $-90{,}80$\\
+14 & 74,97 & 88,26 & 0,7944 & 0,6863 & $-90{,}72$\\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Thiếu cụm.}
+Với bảy hàng, ghép một--một chỉ có thể chọn tối đa bảy nhãn. Tổng số ảnh của bảy lớp đông nhất là $50\,038$, nên kể cả một phân hoạch lý tưởng theo ràng buộc đó cũng chỉ đạt tối đa $71{,}48\%$. Kết quả $67{,}56\%$ cần được đặt trong giới hạn này. Bảy nhãn đa số của bảy hàng khác nhau nên cho phép ghép nhiều--một cũng không cải thiện điểm.
+
+Cụm C6 có $19\,988$ ảnh. Chữ số 3 chiếm $34{,}3\%$, số 8 chiếm $32{,}3\%$ và số 5 chiếm $29{,}5\%$. Cụm C1 chứa $55{,}5\%$ chữ số 7 và $42{,}9\%$ chữ số 9. Cụm C2 còn lại có $71{,}4\%$ chữ số 4 và $20{,}0\%$ chữ số 9. Bài báo nêu cặp 3 và 8, 4 và 9. Nhóm quan sát được cả hai hiện tượng, song nhiều ảnh số 9 còn nhập vào nhóm số 7. Nhận định gộp cụm được tái hiện rõ hơn giả thuyết về một cặp chữ số cố định.
+
+\textbf{Đủ cụm theo số lớp.}
+Ở mốc mười cụm, C6 có $6\,711$ ảnh số 4 và $6\,581$ ảnh số 9. Đồng thời, C1 và C7 đều có hơn $99\%$ ảnh số 1. Một cụm đã được dùng để biểu diễn thêm một nhóm của cùng chữ số trong khi hai chữ số khác vẫn chung cụm. Đây là ví dụ trực tiếp cho việc đặt đúng số thành phần chưa đủ để thu được đúng phân hoạch mong muốn.
+
+\textbf{Dư cụm.}
+Ở $K=14$, C6 và C11 lần lượt chứa $4\,629$ và $2\,955$ ảnh số 1, đều thuần trên $99\%$. Hai cụm C8 và C10 có nhãn đa số là 7, lần lượt chiếm $92{,}7\%$ và $98{,}8\%$. Việc tách có thể liên quan đến tư thế nét bút. Để kết luận cụ thể về góc nghiêng cần đo đặc trưng này trên toàn cụm. Bản tái hiện không cho thấy mọi cách tách đều giống ví dụ của bài báo.
+
+Trong ba lượt dùng chung AE, khi tăng từ 10 lên 14, độ thuần tăng khoảng $7{,}70$ \pp{} trong khi ACC một--một giảm $0{,}20$ \pp. NMI và ARI cùng tăng nhẹ. Ghép nhiều--một có thể ghi nhận cả hai cụm của số 1, còn ghép một--một chỉ chọn một trong hai. Ngay cả khi mọi cụm có mẫu, một phần chênh lệch giữa hai cột ACC vẫn xuất phát từ ràng buộc của độ đo.
+
+\textbf{Độ nhạy của phép so sánh.}
+Nếu lấy mốc của thực nghiệm 01 thay cho hàng đối chứng $K=10$, hướng thay đổi của NMI từ 10 lên 14 sẽ đảo chiều. Chênh lệch NMI giữa hai lượt $K=10$ lớn hơn chênh lệch giữa $K=10$ và 14 dùng chung AE. Đây là lý do cần công bố cả hai hàng và giới hạn nhận xét vào seed đang xét. Hình 6 trong bài báo là minh họa định tính, không cung cấp ACC theo từng $K$ để áp dụng \eqref{eq:relative}.

@@ -23,7 +23,10 @@ from vade.training import (
 
 
 def initialize_pair(ae, images, config):
-    """Clone the GMM initialization and replace only the second model's cluster means."""
+    """Build two models from one fitted ae and the same image tensor.
+
+    config specifies the VaDE dimensions, seed and number of components. Return
+    the GMM arm, the arm with replaced means, and the selected image indices."""
     gmm_model, embeddings = initialize_vade(ae, images, config)
     random_model = copy.deepcopy(gmm_model)
     generator = torch.Generator().manual_seed(config["seed"])
@@ -112,7 +115,10 @@ def _run_arm(model, images, labels, config, checkpoint, tracking_mode):
 
 
 def run_pair(config, ae_dir, output_dir, tracking_mode):
-    """Run both initializations from one AE and persist each arm after it finishes."""
+    """Run both arms for the dataset, mode and seed in config.
+
+    Load full checkpoints from ae_dir, save each JSON under output_dir and use
+    tracking_mode for W&B. Results are written to disk, with no return value."""
     seed = config["seed"]
     images, labels = load_mnist(config["mode"], seed=seed)
     torch.manual_seed(seed)

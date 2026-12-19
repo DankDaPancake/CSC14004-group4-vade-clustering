@@ -79,7 +79,10 @@ def _evaluate(model, images, batch_size, seed):
 
 
 def pretrain_autoencoder(batches, config):
-    """Train the shared autoencoder and return its weights and epoch losses."""
+    """Train the shared autoencoder on image-only batches.
+
+    config supplies dimensions, device, pretrain_lr and pretrain_epochs.
+    Return the fitted AE in evaluation mode and one mean BCE value per epoch."""
     device = config["device"]
     ae = Autoencoder(config["input_dim"], config["latent_dim"]).to(device)
     optimizer = torch.optim.Adam(ae.parameters(), lr=config["pretrain_lr"])
@@ -94,7 +97,10 @@ def pretrain_autoencoder(batches, config):
 
 
 def initialize_vade(ae, images, config):
-    """Copy AE weights and fit a diagonal GMM, returning VaDE and the embeddings."""
+    """Copy the fitted ae into a VaDE network and fit a diagonal mixture.
+
+    images is an N × D tensor. config sets K, seed, GMM restarts and network sizes.
+    Return the initialized model and the N × J CPU embedding tensor."""
     if not 0 < config["n_clusters"] <= len(images):
         raise ValueError("n_clusters must be between 1 and the number of images")
     device = config["device"]
@@ -120,7 +126,10 @@ def initialize_vade(ae, images, config):
 
 
 def optimize_vade(model, images, batches, config, *, on_epoch=None):
-    """Optimize an initialized model and restore the weights with the highest ELBO."""
+    """Optimize model on shuffled batches and score each epoch on unshuffled images.
+
+    config sets the Adam rate, seed, batch size and epochs. Optional on_epoch
+    receives the epoch and named metrics. Return the best model and ELBO summary."""
     if config["vade_epochs"] < 1:
         raise ValueError("VaDE training requires at least one epoch")
     device = config["device"]
@@ -154,7 +163,10 @@ def optimize_vade(model, images, batches, config, *, on_epoch=None):
 
 
 def fit_vade(images, config, *, on_epoch=None):
-    """Fit VaDE on images and return the best model, pretrained AE, and training summary."""
+    """Fit VaDE to normalized N × D images without labels.
+
+    config is the dataset JSON plus device. on_epoch receives diagnostics from
+    each VaDE epoch. Return the highest-ELBO model, pretrained AE and loss summary."""
     if not 0 < config["n_clusters"] <= len(images):
         raise ValueError("n_clusters must be between 1 and the number of images")
     if min(config["pretrain_epochs"], config["vade_epochs"]) < 1:

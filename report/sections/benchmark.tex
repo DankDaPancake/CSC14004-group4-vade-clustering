@@ -1,0 +1,88 @@
+\section{Kết quả thực nghiệm}
+\subsection{Tái hiện Bảng 2 trên MNIST}
+\label{sec:benchmark}
+Với từng phương pháp, gọi $\bar a$ là ACC trung bình của nhóm và $a_0$ là ACC tương ứng trong bài báo. Hai giá trị được đưa về cùng đơn vị. Sai lệch tương đối là
+\begin{equation}
+\delta_{\mathrm{rel}}=100\,\frac{|\bar a-a_0|}{a_0}\ \%.
+\label{eq:relative}
+\end{equation}
+Bảng~\ref{tab:benchmark} áp dụng \eqref{eq:relative} trên số liệu chưa làm tròn. Bảng 2 của Jiang và cộng sự chỉ báo ACC. Nhóm không có mốc gốc tương ứng để tính sai lệch cho NMI và ARI. Ba phương pháp còn lại trong cột MNIST của bài báo là LDMGI ($84{,}09\%$), AAE ($83{,}48\%$) và DEC ($84{,}30\%$). Các số này chỉ dùng làm bối cảnh.
+
+\begin{table*}[!t]
+\centering
+\caption{Tái hiện cột MNIST của Bảng 2 trong \cite{jiang2017vade}. Nhóm báo trung bình và độ lệch chuẩn mẫu của ba seed. Cột chênh lệch có dấu tính bằng điểm phần trăm.}
+\label{tab:benchmark}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\hline
+Phương pháp & ACC gốc (\%) & ACC nhóm (\%) & Chênh lệch & $\delta_{\mathrm{rel}}$ (\%) & NMI nhóm & ARI nhóm\\ \hline
+GMM & 53,73 & $39{,}91\pm2{,}32$ & $-13{,}82$ & 25,72 & $0{,}3074\pm0{,}0177$ & $0{,}1981\pm0{,}0134$\\
+AE+GMM & 82,18 & $72{,}82\pm4{,}82$ & $-9{,}36$ & 11,39 & $0{,}6837\pm0{,}0235$ & $0{,}5862\pm0{,}0429$\\
+VAE+GMM & 72,94 & $50{,}21\pm4{,}75$ & $-22{,}73$ & 31,17 & $0{,}4288\pm0{,}0202$ & $0{,}2912\pm0{,}0293$\\
+VaDE & 94,46 & $\mathbf{82{,}02}\pm4{,}61$ & $-12{,}44$ & 13,17 & $\mathbf{0{,}8050}\pm0{,}0103$ & $\mathbf{0{,}7264}\pm0{,}0315$\\ \hline
+\end{tabular}
+\end{table*}
+
+\textbf{Thứ hạng và độ lớn hiệu ứng.}
+Cả ba độ đo của nhóm đều xếp VaDE cao nhất, kế đến là AE+GMM, VAE+GMM và GMM. Thứ tự ACC trùng với bài báo trong phạm vi bốn phương pháp. Chuyển từ pixel sang biểu diễn AE làm ACC tăng $32{,}91$ \pp. VaDE tăng thêm $9{,}20$ \pp{} so với AE+GMM. Do hai bước đối chiếu có thể dùng số lần khởi tạo EM khác nhau, mức tăng thứ nhất mô tả khác biệt giữa hai quy trình hoàn chỉnh.
+
+Bảng~\ref{tab:seeds} cho thấy VaDE đạt ACC cao hơn AE+GMM ở cả ba seed, với mức tăng từ $8{,}31$ đến $9{,}92$ \pp. Cùng một AE được dùng ở điểm xuất phát của mỗi cặp. Tuy vậy, nhánh AE+GMM khớp lại GMM sau khi chuyển biểu diễn sang độ chính xác kép, còn bước khởi tạo VaDE nhận trực tiếp biểu diễn từ PyTorch. Hơn nữa, VaDE có thêm 100 epoch cập nhật. Vì thế, không thể quy toàn bộ mức tăng cho riêng việc chọn tiên nghiệm hỗn hợp.
+
+\begin{table}[!t]
+\centering
+\caption{ACC (\%) và ELBO tốt nhất của VaDE (nat/ảnh) trên MNIST theo seed. Cột hiệu lấy VaDE trừ AE+GMM.}
+\label{tab:seeds}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrr@{}}
+\hline
+Seed & AE+GMM & VaDE & Hiệu & ELBO\\ \hline
+42 & 72,85 & 81,16 & $+8{,}31$ & $-90{,}8654$\\
+123 & 77,63 & 87,00 & $+9{,}37$ & $-90{,}8348$\\
+2026 & 67,99 & 77,91 & $+9{,}92$ & $-90{,}7993$\\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Chọn lượt theo mục tiêu học.}
+Mục 4.3 của bài báo mô tả mười lần khởi tạo và chọn lần tốt nhất theo hàm mục tiêu. Nhóm báo cả ba seed để thể hiện độ biến thiên. Nếu cũng chọn theo ELBO trong ba lượt, seed 2026 đứng đầu với $-90{,}7993$ nat/ảnh và ACC $77{,}91\%$. Seed 123 có ELBO kém hơn khoảng $0{,}036$ nat/ảnh nhưng ACC cao hơn $9{,}09$ \pp. Thay quy tắc tổng hợp bằng chọn ELBO trong ba seed này thậm chí làm khoảng cách đến bài báo tăng. Chọn seed 123 sau khi xem ACC sẽ dùng nhãn để lựa chọn mô hình.
+
+\subsection{Đối chiếu mã và trọng số của tác giả}
+\label{sec:authors}
+Để tách lỗi ở bước chấm điểm khỏi khác biệt khi huấn luyện, nhóm dùng một phép kiểm tra độc lập. Kho công khai của tác giả \cite{vadecode} cung cấp trọng số mạng ở định dạng HDF5 và tham số hỗn hợp trong tệp MATLAB. Nhóm đọc các mảng số, đưa ảnh qua ba tầng ReLU rồi lấy đầu ra tuyến tính của trung bình hậu nghiệm. Sau đó nhóm tính điểm từng thành phần, chọn chỉ số có điểm lớn nhất và ghép nhãn theo \eqref{eq:acc}. Phép thử không dùng trọng số này để khởi tạo bất kỳ mô hình nào của nhóm.
+
+Một chi tiết trong hàm tính trách nhiệm của mã kiểm thử gốc là số hạng $\log\pi_c$ nằm trong phép cộng theo chiều ẩn. Bỏ qua các hằng số chung cho mọi cụm, điểm dùng để kiểm tra trọng số gốc là
+\begin{equation}
+s_c=J\log\pi_c-\frac12\sum_{j=1}^{J}
+\left[\log\sigma_{cj}^2+\frac{(m_j-\mu_{cj})^2}{\sigma_{cj}^2}\right].
+\label{eq:author}
+\end{equation}
+Theo \eqref{eq:vade-responsibility}, mô hình của nhóm cộng $\log\pi_c$ đúng một lần. Nếu mọi trọng số bằng nhau, sự khác biệt này chỉ thêm một hằng số chung nên không đổi thứ hạng. Khi trọng số khác nhau, \eqref{eq:author} có thể làm thành phần lớn được ưu tiên hơn. Nhóm giữ quy ước của mã kiểm thử trong phép đối chiếu để tránh thay đổi mô hình đang được kiểm tra.
+
+Kết quả có $66\,123$ trên $70\,000$ ảnh khớp nhãn sau ghép, đạt $94{,}4614\%$, trùng mốc công bố khi làm tròn hai chữ số. Phép kiểm tra này cho thấy quy trình nạp ảnh và tính ACC của phép đối chiếu có thể đạt mốc bài báo khi được cung cấp mô hình thích hợp. Nó chưa chứng minh rằng huấn luyện từ đầu với mọi seed sẽ đạt mốc này. Môi trường gốc dùng Theano, Keras 1.1.0 có sửa đổi và các API GMM cũ. Nhóm chưa chạy lại toàn bộ quá trình huấn luyện trong môi trường đó.
+
+\begin{table}[!t]
+\centering
+\caption{Các lựa chọn huấn luyện MNIST trong mã gốc \cite{vadecode} và bản nhóm tự cài đặt.}
+\label{tab:code}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.22\linewidth}p{.345\linewidth}p{.35\linewidth}@{}}
+\hline
+Thành phần & Mã tác giả & Nhóm\\ \hline
+Khởi đầu AE & Nạp bộ trọng số có sẵn & Học từ đầu 50 epoch\\
+Prior GMM & Khớp tâm, phương sai, khởi đầu $\pi$ đều & Khớp cả ba tham số, 20 khởi tạo\\
+Trọng số cụm & Cập nhật trực tiếp & Softmax trên logits\\
+Adam & Hai bộ tối ưu, $\epsilon=10^{-4}$ & Một bộ tối ưu, $\epsilon=10^{-8}$\\
+Tốc độ học & Nhân $0{,}9$ mỗi 10 epoch, sàn $0{,}0002$ & Cùng lịch giảm, không đặt sàn\\
+Ngân sách & 3.000 epoch & 100 epoch\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Vì sao khoảng cách còn lớn?}
+Bảng~\ref{tab:code} giúp phân biệt các giả thuyết có thể kiểm tra. Với ngân sách của nhóm, sau mười lần giảm thì tốc độ học vẫn khoảng $0{,}000697$, cao hơn sàn của mã gốc. Riêng sự khác biệt về sàn do đó không giải thích được sai lệch trong 100 epoch đầu. Số bước cập nhật của hai cấu hình chênh tới 30 lần, nhưng ngoại suy rằng huấn luyện dài hơn sẽ khôi phục đúng $12{,}44$ \pp{} là thiếu cơ sở. Cần giữ nguyên AE, prior và nguồn ngẫu nhiên rồi đo đường học dài hơn.
+
+AE+GMM của nhóm đã thấp hơn mốc gốc $9{,}36$ \pp{} trước giai đoạn tối ưu chung. Vì vậy chất lượng biểu diễn ban đầu là một giả thuyết hợp lý. Cũng cần phân biệt ảnh hưởng của AE với cách khớp GMM và số lần thử. Chỉ thay trọng số AE giữa hai thiết lập cùng ngân sách sẽ giúp kiểm tra giả thuyết này.
+
+VAE+GMM có sai lệch tương đối lớn nhất. Tiên nghiệm chuẩn đơn có thể kéo các vùng biểu diễn gần nhau trước khi GMM được khớp. Tuy nhiên bài báo cũng dùng một VAE đối chứng nên lý do này chưa giải thích được toàn bộ chênh lệch giữa hai bản cài. Lịch huấn luyện VAE, mức điều chuẩn, lựa chọn biểu diễn và sự khác nhau giữa các phiên bản bộ giải EM đều có thể tác động. Ở lượt VAE+GMM đã lưu, seed được đặt trong hàm học sau khi tạo mạng. Phiên bản tái chạy đặt seed trước khi khởi tạo mạng. Ba lượt cũ được giữ nguyên để người đọc đối chiếu và không được xem là tái lập từng bit.
+
+Cuối cùng, GMM trên pixel nhạy với các tọa độ có phương sai rất thấp và cực trị cục bộ. Các vùng nền gần như hằng có thể chi phối một phần mật độ khi phương sai nhỏ. Bài báo không cung cấp đủ chi tiết để cô lập tác động của hằng ổn định phương sai hay số lần khởi tạo riêng của đường cơ sở này. Nhóm vì vậy chỉ kết luận về thứ hạng trong giao thức đã mô tả.

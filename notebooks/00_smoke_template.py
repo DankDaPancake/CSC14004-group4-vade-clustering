@@ -47,7 +47,6 @@ def _(mo):
         đặt `WANDB_MODE=online` sau khi `wandb login` để đẩy run công khai).
         """
     )
-    return
 
 
 @app.cell
@@ -103,7 +102,6 @@ def _(PAPER_GMM_ACC, active, metrics, mo, relative_error_pct):
         *Smoke test chỉ có 2.000 ảnh nên không so sánh được trực tiếp với Bảng 2 (70.000 ảnh).*
         """
     )
-    return
 
 
 @app.cell
@@ -122,7 +120,7 @@ def _(K, X, np, plt, y_pred):
         axes[c, 0].set_title(f"c{c} (n={idx.size})", fontsize=7, loc="left")
     fig.suptitle("Mẫu ảnh theo cụm GMM (smoke)")
     fig.tight_layout()
-    fig
+    fig  # noqa: B018 - marimo displays the last expression
     return (fig,)
 
 
@@ -136,7 +134,6 @@ def _(WANDB_MODE, active, config, fig, init_wandb_run, log_final_metrics, metric
     run_url = run.url if WANDB_MODE == "online" else f"(W&B {WANDB_MODE}, không có URL)"
     run.finish()
     print("W&B run:", run_url)
-    return
 
 
 if __name__ == "__main__":

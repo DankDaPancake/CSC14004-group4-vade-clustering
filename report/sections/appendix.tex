@@ -1,0 +1,33 @@
+\appendices
+\section{Tra cứu kết quả theo lượt chạy}
+\label{sec:trace}
+Bảng~\ref{tab:lookup} liên kết từng mã với nhật ký công khai trên Weights \& Biases (W\&B). Mở một mã để kiểm tra cấu hình, seed và các chỉ số cuối. ACC trong nhật ký dùng thang $[0,1]$, còn các bảng kết quả dùng phần trăm. Các thống kê được tính trên giá trị đầy đủ trước khi làm tròn.
+
+\newcommand{\runid}[1]{\href{https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/#1}{\textcolor{blue!55!black}{\texttt{#1}}}}
+\begin{table}[!h]
+\centering
+\caption{Mã lượt chạy W\&B theo notebook và seed. Ba lượt thay đổi số cụm chỉ dùng seed 2026.}
+\label{tab:lookup}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\hline
+Mục & Mô hình & 42 & 123 & 2026\\ \hline
+01 & GMM & \runid{5na94ka6} & \runid{sqlm14ek} & \runid{i79ocj4w}\\
+ & AE+GMM & \runid{h8btpv1b} & \runid{ijcsws8d} & \runid{b1x47ja7}\\
+ & VAE+GMM & \runid{f1ueqfyk} & \runid{tuctlu4w} & \runid{g4f6p058}\\
+ & VaDE & \runid{hbwmarvf} & \runid{df9ir3h7} & \runid{im1120jg}\\ \hline
+02 & $K=7$ & --- & --- & \runid{ypf5xn6r}\\
+ & $K=10$ & --- & --- & \runid{evl5ma8n}\\
+ & $K=14$ & --- & --- & \runid{p1p89hjr}\\ \hline
+03 & Tâm GMM & \runid{ocf144et} & \runid{maybrz3h} & \runid{nna0cnf4}\\
+ & Tâm ngẫu nhiên & \runid{gydvl3u9} & \runid{h1a46kcv} & \runid{8a7tuss4}\\ \hline
+04 & GMM & \runid{6dcsrt3w} & \runid{247s4p3a} & \runid{rappk86d}\\
+ & AE+GMM & \runid{dbyj6g0v} & \runid{pej9o41v} & \runid{283y0inr}\\
+ & VaDE & \runid{wh1okstg} & \runid{92mp94pg} & \runid{7zenavsn}\\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Mốc dùng lại.} Hàng đầu Bảng~\ref{tab:k} dùng mô hình từ \runid{im1120jg}, phiên bản v0 của tệp trọng số VaDE MNIST seed 2026. ACC nhiều--một của hàng này được tính sau khi nạp lại tệp từ bảng đếm. Nhật ký 01 chỉ ghi ACC một--một, NMI, ARI, số cụm có mẫu và ELBO của VaDE. Có 31 tệp kết quả tương ứng 30 lượt riêng biệt.
+
+\textbf{Kiểm tra lại.} Trong \href{https://github.com/DankDaPancake/CSC14004-group4-vade-clustering}{kho mã của nhóm}, mỗi notebook có một thư mục tương ứng dưới \texttt{results}. Các tệp trong thư mục con \texttt{full} kèm đường dẫn nhật ký. Mã dựng hình kiểm tra lại các độ đo từ bảng đếm. Phép suy luận bằng trọng số tác giả được tách riêng trong \texttt{scripts/check\_author\_weights.py} để người đọc có thể kiểm tra mốc công bố độc lập với các lần huấn luyện của nhóm.

@@ -65,7 +65,10 @@ class VaDE(Autoencoder):
         return logits.sigmoid(), mean, logvar, log_gamma.exp()
 
     def loss(self, x: torch.Tensor, generator=None) -> dict[str, torch.Tensor]:
-        """Return batch means of the negative ELBO, reconstruction NLL and joint KL."""
+        """Return batch means of the negative ELBO, reconstruction NLL and joint KL.
+
+        x contains flattened images in [0, 1]. The optional device-local generator
+        drives the reparameterization noise for repeatable checkpoint evaluation."""
         logits, mean, logvar, log_gamma = self._sample(x, generator)
         recon = F.binary_cross_entropy_with_logits(logits, x, reduction="none").sum(dim=1)
         prior_logvar = self.cluster_logvars.clamp(-10, 10)
@@ -86,5 +89,5 @@ class VaDE(Autoencoder):
         return self._log_responsibilities(self.encode(x)).exp()
 
     def predict(self, x: torch.Tensor) -> torch.Tensor:
-        """Return the most probable cluster ID for each image."""
+        """Return one cluster ID per flattened image in the input batch x."""
         return self.cluster_proba(x).argmax(dim=1)

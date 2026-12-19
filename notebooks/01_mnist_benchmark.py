@@ -58,7 +58,7 @@ def _(mo):
         (train + test), $K = 10$, theo `docs/mnist_protocol.md` §2.2 và §3.
 
         **Giao thức.** Nhãn thật chỉ được dùng ở bước tính ACC/NMI/ARI. Mỗi phương pháp chạy với
-        các seed `42, 123, 2026` và báo `mean ± std`. Sai lệch tương đối
+        các seed `42, 123, 2026` và báo `trung bình ± độ lệch chuẩn mẫu`. Sai lệch tương đối
         $\delta_{rel} = |ACC_{nhóm} - ACC_{paper}| / ACC_{paper} \times 100$ tính trên ACC trung bình.
 
         | Phương pháp | Cách làm |
@@ -72,10 +72,9 @@ def _(mo):
         `VADE_SEEDS` (mặc định `42,123,2026`), `WANDB_MODE` (`offline` mặc định | `online`).
         Kết quả từng (phương pháp, seed) được lưu dạng JSON (kèm link W&B): bản `full` ở
         `results/01_mnist_benchmark/full/` (có trong repo, nên Run All hiển thị ngay bảng đã công bố),
-        bản `smoke` ở `outputs/01_mnist_benchmark/smoke/`. Xoá file JSON tương ứng để chạy lại.
+        bản `smoke` ở `outputs/01_mnist_benchmark/smoke/`. Đặt `VADE_BENCH_OUTPUT` thành một thư mục mới để huấn luyện lại.
         """
     )
-    return
 
 
 @app.cell
@@ -92,6 +91,7 @@ def _(Path, json, os, torch):
     GMM_PIXEL_N_INIT = 3 if MODE == "full" else 1
     GMM_LATENT_N_INIT = 20 if MODE == "full" else 3
     OUT_DIR = Path("results" if MODE == "full" else "outputs") / "01_mnist_benchmark" / MODE
+    OUT_DIR = Path(os.environ.get("VADE_BENCH_OUTPUT", OUT_DIR))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     Path("checkpoints").mkdir(exist_ok=True)
     PAPER_ACC = {"GMM": 53.73, "AE+GMM": 82.18, "VAE+GMM": 72.94, "VaDE": 94.46}
@@ -181,6 +181,7 @@ def _(
         )
         t0 = time.time()
         if is_deep:
+            torch.manual_seed(seed)
             model = VAE(latent_dim=LATENT)
             train(
                 model, X, PRETRAIN_EPOCHS, lr=LR, batch_size=BATCH, seed=seed, device=DEVICE,
@@ -289,7 +290,7 @@ def _(SEEDS, run_method, run_vade):
 def _(PAPER_ACC, SEEDS, mo, np, relative_error_pct, results):
     def _fmt(vals, scale=1.0, nd=2):
         a = np.asarray(vals) * scale
-        return f"{a.mean():.{nd}f} ± {a.std():.{nd}f}" if len(a) > 1 else f"{a.mean():.{nd}f}"
+        return f"{a.mean():.{nd}f} ± {a.std(ddof=1):.{nd}f}" if len(a) > 1 else f"{a.mean():.{nd}f}"
 
     _rows = []
     for _m in ("GMM", "AE+GMM", "VAE+GMM", "VaDE"):
@@ -318,8 +319,8 @@ def _(PAPER_ACC, SEEDS, mo, np, relative_error_pct, results):
             "| AAE | — | — | — | 83.48 | — | chỉ trích dẫn |",
             "| LDMGI | — | — | — | 84.09† | — | chỉ trích dẫn |",
             "",
-            "*† Theo Bảng 2 của paper (lấy từ Xie et al., 2016). DEC/AAE/LDMGI chỉ trích dẫn, nhóm "
-            "không tự chạy. NMI/ARI không có trong Bảng 2 nên chỉ báo cho phương pháp nhóm chạy.*",
+            ("*† Theo Bảng 2 của paper (lấy từ Xie et al., 2016). DEC/AAE/LDMGI chỉ trích dẫn, nhóm "
+            "không tự chạy. NMI/ARI không có trong Bảng 2 nên chỉ báo cho phương pháp nhóm chạy.*"),
         ]
     )
     mo.md(table_md)
@@ -332,49 +333,47 @@ def _(mo, results):
     _vade = [r for r in results if r["method"] == "VaDE"]
     _best = max(_vade, key=lambda r: r["final_elbo"]) if _vade else None
     mo.md(
-        f"**Chọn theo ELBO như paper:** seed `{_best['seed']}` có ELBO tốt nhất "
+        f"**Chọn theo ELBO trong ba seed:** seed `{_best['seed']}` có ELBO tốt nhất "
         f"({_best['final_elbo']:.2f}) → ACC {_best['acc'] * 100:.2f}%. "
         "ELBO giữa các seed chênh rất ít nên chọn theo ELBO không bảo đảm ACC cao nhất."
         if _best
         else ""
     )
-    return
 
 
 @app.cell
 def _(mo, results):
     mo.ui.table(results, label="Kết quả chi tiết từng seed")
-    return
 
 
 @app.cell
 def _(mo):
     mo.md(
         r"""
-        ## Phân tích sai lệch so với paper
+        ## Phân tích các lượt full đã công bố so với bài báo
 
         - **Số lần khởi tạo và cách chọn kết quả.** Paper chạy 10 lần khởi tạo ngẫu nhiên và báo
-          lần có hàm mục tiêu tốt nhất (§4.3); nhóm báo `mean ± std` trên 3 seed, nên con số của
+          lần có hàm mục tiêu tốt nhất (§4.3); nhóm báo `trung bình ± độ lệch chuẩn mẫu` trên 3 seed, nên con số của
           nhóm thường thấp hơn và có phương sai.
         - **GMM trên pixel.** GMM `diag` trên 784 chiều rất nhạy với khởi tạo và các pixel gần như
           hằng số ở viền ảnh (phương sai chỉ còn `reg_covar`); paper không nêu cấu hình GMM.
         - **AE+GMM.** Paper dùng Stacked AE pretrain kiểu DEC; nhóm huấn luyện AE end-to-end
-          50 epoch với BCE (bên trong `fit_vade`). AE+GMM chính là điểm xuất phát của VaDE nên
-          chất lượng pretrain này đặt "sàn" cho VaDE.
-        - **VAE+GMM.** Prior $\mathcal{N}(0, I)$ ép các cụm chồng lên nhau trong latent nên GMM
-          tách cụm kém hơn AE+GMM — đúng xu hướng của paper (72,94% < 82,18%).
-        - **VaDE.** So sánh VaDE với AE+GMM cùng seed cho thấy phần cải thiện do tối ưu ELBO.
-          Khoảng cách còn lại tới 94,46% nhiều khả năng do (1) AE pretrain yếu hơn SAE có sẵn của
-          tác giả (thể hiện qua khoảng cách AE+GMM) và (2) ngân sách 100 epoch so với 3000 epoch
-          trong mã tác giả. Nhóm chọn checkpoint theo ELBO, không nhìn nhãn.
+          50 epoch với BCE. AE+GMM dùng cùng AE với VaDE. Hai phép fit GMM có thể
+          khác nhau vì cách chuyển kiểu số của embedding.
+        - **VAE+GMM.** Prior chuẩn đơn có thể làm các lớp chồng lấn. Thứ hạng thấp hơn
+          AE+GMM trên ba seed phù hợp với Bảng 2 nhưng chưa đủ để quy nguyên nhân cho prior.
+          Bản chạy gốc đặt seed trong hàm train, sau khi tạo VAE. Bản chạy lại đặt seed
+          trước cả bước tạo trọng số. JSON và run đã công bố vẫn được giữ nguyên.
+        - **VaDE.** Đánh giá sau khi chọn checkpoint theo ELBO. Trung bình trên ba seed
+          đạt 82,02%, thấp hơn 12,44 điểm phần trăm so với 94,46% của bài báo.
 
         ## Đối chiếu mã tác giả ([slim1017/VaDE](https://github.com/slim1017/VaDE))
 
-        Mã tác giả viết bằng Python 2 + Theano + một bản Keras 1.x tùy biến
-        (`compile(..., add_trainable_weights=..., add_optimizer=...)` không có trong Keras chính thức),
-        đồng thời gọi `sklearn.mixture.GMM` và `sklearn.utils.linear_assignment_` — cả hai đã bị
-        gỡ khỏi scikit-learn từ bản 0.20/0.23. Vì vậy nhóm **không chạy lại được** trong môi trường
-        hiện đại và đối chiếu bằng cách đọc mã (`VaDE.py`):
+        Bản gốc phụ thuộc Theano, Keras 1.1.0 có sửa đổi và API scikit-learn cũ.
+        Nhóm tự viết phép suy luận độc lập trong `scripts/check_author_weights.py`
+        để kiểm tra trọng số công bố. Trên 70.000 ảnh, kết quả là 66.123 ảnh khớp nhãn
+        (94,46%). Đây là kiểm tra checkpoint, chưa huấn luyện lại môi trường gốc.
+        Trọng số tác giả không tham gia bất cứ lượt huấn luyện nào của nhóm.
 
         | Hạng mục | Mã tác giả (MNIST) | Nhóm |
         | --- | --- | --- |
@@ -386,13 +385,12 @@ def _(mo):
         | Optimizer | Adam `lr=0.002`, `epsilon=1e-4` cho mạng và GMM | Adam `lr=2e-3` |
         | Giảm lr | ×0,9 mỗi 10 epoch, sàn `0.0002` | `StepLR(10, 0.9)` (không có sàn) |
         | Số epoch VaDE | **3000** | 100 |
-        | Theo dõi | In ACC dùng nhãn thật mỗi epoch | ACC chỉ để theo dõi, chọn checkpoint theo ELBO |
+        | Theo dõi | In ACC dùng nhãn thật mỗi epoch | Chọn theo ELBO, chỉ chấm ACC sau huấn luyện |
 
-        Hai khác biệt dễ ảnh hưởng nhất đến ACC là **AE pretrain có sẵn** (chất lượng khởi tạo) và
+        Hai giả thuyết cần kiểm chứng riêng là **AE pretrain có sẵn** (chất lượng khởi tạo) và
         **ngân sách 3000 epoch** so với 100 epoch của nhóm.
         """
     )
-    return
 
 
 if __name__ == "__main__":
