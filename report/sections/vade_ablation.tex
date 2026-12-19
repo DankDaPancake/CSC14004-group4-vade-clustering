@@ -1,5 +1,5 @@
 % Ghép đoạn này vào mục Thực nghiệm bằng \input{report/sections/vade_ablation}.
-\subsection{Ablation khởi tạo tâm cụm}
+\subsection{Thử nghiệm loại bỏ (ablation) đối với tâm khởi tạo}
 \label{sec:vade-ablation}
 
 \textbf{Thiết kế theo cặp.}
@@ -46,3 +46,16 @@ Ngẫu nhiên & $69{,}08\pm5{,}15$ & $0{,}742\pm0{,}053$ & $0{,}598\pm0{,}080$ \
 Bảng~\ref{tab:vade-ablation} cho thấy GMM đạt ACC trung bình \(78{,}06\%\), cao hơn \(8{,}98\) điểm phần trăm. Hiệu ACC dương ở cả ba seed và nằm trong khoảng \(7{,}47\)--\(10{,}30\) điểm phần trăm (Hình~\ref{fig:vade-ablation-delta}). NMI và ARI cũng cao hơn ở cả ba cặp. Cả sáu checkpoint được chọn đều có đủ 10 cụm được gán ít nhất một ảnh, nên chênh lệch ACC vẫn xuất hiện khi số cụm có mẫu bằng nhau.
 
 ELBO tốt nhất trung bình của hai nhánh lần lượt là $-90{,}78$ và $-90{,}90$ nat/ảnh. Khoảng cách nhỏ về ELBO đi cùng mức chênh đáng kể về ACC trong thiết lập này. Phép thử chỉ thay tâm ban đầu nên cho thấy ảnh hưởng của tâm trong điều kiện các tham số GMM còn lại được giữ cố định lúc khởi tạo. Mức chênh quan sát được giới hạn ở MNIST, $K=10$ và ba seed. Sáu bộ số liệu cùng lịch sử ELBO và link run được lưu trong repo.\footnote{\href{https://github.com/DankDaPancake/CSC14004-group4-vade-clustering/blob/be048f4/docs/gmm_init_ablation.md}{Kết quả ablation theo seed và các run W\&B}.}
+\begin{figure*}[!t]
+\centering
+\figdata{traces}
+\caption{ELBO đánh giá từng epoch của hai kiểu khởi tạo trên MNIST. Cùng thang đo cho ba seed, đường liền dùng tâm GMM và đường đứt dùng tâm ngẫu nhiên. Epoch 0 trước tối ưu chung được loại khỏi đồ thị để đọc rõ phần sau.}
+\label{fig:traces}
+\end{figure*}
+
+\textbf{Diễn biến tối ưu.}
+Trong Hình~\ref{fig:traces}, hai đường ELBO nhiều lần đổi thứ tự. Với seed 123 ở epoch 10, nhánh ngẫu nhiên đạt $-98{,}45$ so với $-98{,}49$ của nhánh GMM. Ở checkpoint được chọn, nhánh GMM lại có ACC $81{,}92\%$ so với $72{,}75\%$. Trên cả ba seed, chênh lệch ELBO tốt nhất giữa hai nhánh chỉ từ khoảng $0{,}05$ đến $0{,}21$ nat/ảnh. Khác biệt nhỏ về mục tiêu sinh vẫn có thể đi kèm khác biệt đáng kể về cách đặt biên giữa các cụm.
+
+Điều kiện ngẫu nhiên giữ lại trọng số và phương sai gắn với chỉ số của thành phần cũ. Nếu tâm thay thế rơi vào một vùng khác, phương sai cũ có thể không phù hợp với mật độ ở vùng mới. Vì thế phép thử đo giá trị của việc giữ tâm tương thích với các tham số đã khớp. Phép thử chưa so sánh với một GMM được khởi tạo ngẫu nhiên toàn bộ, hay với chiến lược chọn tâm cách xa nhau.
+
+Các AE dùng cho thí nghiệm này được lưu từ đợt huấn luyện riêng, có dấu kiểm tra SHA-256 trùng nhau giữa hai nhánh trong từng cặp. Nhánh GMM ở đây đạt $78{,}06\%$, khác $82{,}02\%$ trong Bảng~\ref{tab:benchmark}. Dùng kết quả ở Bảng~\ref{tab:benchmark} trừ trực tiếp nhánh ngẫu nhiên sẽ trộn ảnh hưởng của hai đợt chạy và phá vỡ thiết kế theo cặp.

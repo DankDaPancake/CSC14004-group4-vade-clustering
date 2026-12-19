@@ -57,7 +57,8 @@ def _(Path, json, mo, os):
     mode = os.environ.get("VADE_FASHION_MODE", "full")
     if mode not in ("smoke", "full"):
         raise ValueError("VADE_FASHION_MODE must be smoke or full")
-    root = Path("results" if mode == "full" else "outputs") / "04_fashion_mnist" / mode
+    _default = Path("results" if mode == "full" else "outputs") / "04_fashion_mnist"
+    root = Path(os.environ.get("VADE_FASHION_RESULTS_DIR", _default)) / mode
     methods = ("GMM", "AE+GMM", "VaDE")
     files = {"GMM": "gmm", "AE+GMM": "ae_gmm", "VaDE": "vade"}
     results = {m: {} for m in methods}
@@ -82,7 +83,7 @@ def _(load_fashion_mnist, mo, mode, seeds):
 
 
 @app.cell
-def _(mean, methods, mo, results, seeds, stdev):
+def _(mean, methods, mo, os, results, seeds, stdev):
     mo.stop(not seeds)
 
     def _fmt(vals, scale=1.0, nd=2):
@@ -114,7 +115,7 @@ def _(mean, methods, mo, results, seeds, stdev):
         for _m in methods
         for s in seeds
     ]
-    mnist_ref = "results/01_mnist_benchmark/full"
+    mnist_ref = os.environ.get("VADE_BENCH_OUTPUT", "results/01_mnist_benchmark/full")
     mo.vstack([
         mo.md(f"## Độ đo, $K = 10$ ({len(seeds)} seed: {', '.join(map(str, seeds))}; mean ± std mẫu)"),
         mo.ui.table(summary, selection=None),
@@ -126,14 +127,15 @@ def _(mean, methods, mo, results, seeds, stdev):
 
 
 @app.cell
-def _(Path, json, methods, mo, np, results, seeds):
-    mo.stop(not seeds)
+def _(Path, json, methods, mo, mode, np, os, results, seeds):
+    mo.stop(not seeds or mode != "full")
     # Same protocol on MNIST (notebook 01) for the seeds both experiments share.
     _mnist = {}
     for _m, _f in (("GMM", "gmm"), ("AE+GMM", "ae_gmm"), ("VaDE", "vade")):
         _vals = []
         for _s in seeds:
-            _p = Path(f"results/01_mnist_benchmark/full/{_f}_seed{_s}.json")
+            _ref = Path(os.environ.get("VADE_BENCH_OUTPUT", "results/01_mnist_benchmark/full"))
+            _p = _ref / f"{_f}_seed{_s}.json"
             if _p.exists():
                 _vals.append(json.loads(_p.read_text(encoding="utf-8"))["acc"])
         _mnist[_m] = np.mean(_vals) * 100 if _vals else None
@@ -178,7 +180,7 @@ def _(CLASSES, images, mo, np, plt, results, seeds):
     _counts = np.asarray(_run["counts"])
     _order = sorted((c for c in range(len(_counts)) if _counts[c].sum()), key=lambda c: _counts[c].argmax())
     _fig, _axes = plt.subplots(len(_order), 11, figsize=(9.5, 0.95 * len(_order)),
-                               gridspec_kw={"width_ratios": [2.6] + [1] * 10})
+                               squeeze=False, gridspec_kw={"width_ratios": [2.6] + [1] * 10})
     for _row, _c in enumerate(_order):
         _share = _counts[_c] / _counts[_c].sum()
         _top = [d for d in np.argsort(-_share)[:3] if _share[d] >= 0.1]
@@ -279,9 +281,7 @@ def _(mo):
         −231,65) trong khi ACC dao động từ 49,5 % đến 57,9 %. Seed 2026 có cả ELBO cao nhất lẫn ACC cao nhất, nên chọn theo
         ELBO như paper cho mô hình tốt nhất trong ba lượt này. Tuy nhiên hai seed còn lại có ELBO gần bằng nhau
         (chênh 0,01) mà ACC chênh 6,0 điểm (49,5 % so với 55,5 %). Với ba lượt, ta chưa đủ dữ liệu để kết luận ELBO có
-        tương quan với ACC hay không; muốn kiểm tra cần thêm seed và đo độ biến thiên của ELBO khi chạy lặp. Một quan sát
-        liên quan: phần tái tạo chiếm phần lớn ELBO (≈ 230 nat/ảnh, gấp 2,5 lần MNIST), nên những khác biệt về gán cụm
-        chỉ tạo ra chênh lệch nhỏ trên tổng mục tiêu.
+        tương quan với ACC hay không; muốn kiểm tra cần thêm seed và đo độ biến thiên của ELBO khi chạy lặp. ELBO kết hợp tái tạo với KL nên riêng tổng này chưa cho biết từng thành phần thay đổi thế nào.
 
         **3. Các lớp bị gộp (đọc từ bảng phân bố, nhất quán qua 3 seed và cả hai phương pháp sâu):**
 
@@ -296,7 +296,7 @@ def _(mo):
         - **Bag** chiếm **hai cụm** ở 5/6 mô hình sâu (túi có quai cao và túi chữ nhật dẹt). Khi Bag tốn hai cụm còn
           Pullover/Coat/Shirt chỉ có một, trong 10 cụm luôn có lớp thiếu chỗ. Đây là lý do chính ACC Hungarian chỉ quanh 50–58 %.
         - **Trouser** gần như hoàn hảo (≈ 100 %) trong 5/6 mô hình sâu. Ngoại lệ là VaDE seed 42 gộp Trouser với Dress
-          (55 % / 35 %: cùng hình chữ nhật đứng hẹp), chính là nguyên nhân khiến seed này thua AE+GMM 4,3 điểm.
+          (55 % / 35 %: cùng hình chữ nhật đứng hẹp), có thể góp phần khiến seed này thua AE+GMM 4,3 điểm.
 
         **4. Vì sao khó hơn MNIST.**
 
@@ -306,15 +306,14 @@ def _(mo):
            tách một phần theo **độ sáng**: cụm "T-shirt" toàn áo ngắn tay màu tối, còn cụm "Shirt + T-shirt + Pullover"
            toàn áo màu sáng, tức là mô hình chia theo màu vải song song với chia theo loại áo.
         2. *Giả định Bernoulli kém phù hợp.* MNIST gần nhị phân; Fashion-MNIST có nhiều mức xám (vải, họa tiết). Decoder
-           Bernoulli mô hình hóa sai cường độ, khiến phần tái tạo chiếm gần hết ELBO (mục 2).
+           Bernoulli dùng đích mềm, chưa mô hình hóa trực tiếp mật độ cường độ liên tục.
         3. *Giả định mỗi cụm là một Gauss chéo trong latent 10 chiều.* Khi các lớp chồng lấn về ngoại hình (áo dài tay, giày thấp
            cổ), phân phối latent của chúng dính nhau và GMM prior gộp chúng; trong khi lớp có hai kiểu hình (Bag) bị tách làm đôi.
         4. *Nhãn là danh mục thương mại, không phải cấu trúc thị giác.* "Shirt" và "T-shirt/top", "Sandal" cao gót và
            "Ankle boot" là phân loại theo sản phẩm; phân cụm không giám sát không có lý do để tách chúng nếu ảnh trông giống nhau.
 
         **Kết luận.** VaDE chuyển sang dữ liệu mới mà không cần sửa quy trình và vẫn có NMI/ARI tốt nhất, nhưng lợi thế phân cụm
-        so với AE+GMM — rõ ràng trên MNIST — không còn trên Fashion-MNIST, và kết quả nhạy với seed hơn. Chất lượng cụm bị giới hạn
-        bởi **biểu diễn** (encoder MLP + decoder Bernoulli) chứ không bởi prior GMM. Hướng cải thiện: encoder tích chập, decoder
+        so với AE+GMM — rõ ràng trên MNIST — không còn trên Fashion-MNIST, và kết quả nhạy với seed hơn. Cần kiểm tra riêng ảnh hưởng của **biểu diễn** (encoder MLP và decoder Bernoulli) và prior GMM. Hướng cải thiện: encoder tích chập, decoder
         liên tục (Gauss hoặc Beta) thay Bernoulli, chọn $K > 10$ rồi gộp cụm, và chạy thêm seed để kiểm tra ELBO có dùng được làm tiêu chí chọn mô hình trên dữ liệu này không.
         """
     )

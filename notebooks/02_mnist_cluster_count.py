@@ -61,7 +61,8 @@ def _(Path, json, mo, os):
     mode = os.environ.get("VADE_CC_MODE", "full")
     if mode not in ("smoke", "full"):
         raise ValueError("VADE_CC_MODE must be smoke or full")
-    root = Path("results" if mode == "full" else "outputs") / "02_mnist_cluster_count" / mode
+    _default = Path("results" if mode == "full" else "outputs") / "02_mnist_cluster_count"
+    root = Path(os.environ.get("VADE_CC_RESULTS_DIR", _default)) / mode
     expected_ks = (7, 10, 14)
     by_seed = {}
     for _path in sorted(root.glob("k*_seed*.json")):
@@ -132,7 +133,7 @@ def _(control, mo, panels):
 
     def _row(name, r):
         source = (f"Artifact {r['artifact']['ref'].rsplit('/', 1)[-1]} ({r['artifact']['version']})"
-                  if "artifact" in r else "huấn luyện trong notebook này")
+                  if "artifact" in r else "huấn luyện bằng vade.cluster_count")
         return {
             "Mô hình": name,
             "ACC Hungarian (%)": round(100 * r["metrics"]["acc"], 2),
@@ -317,7 +318,7 @@ def _(mo):
         "cùng AE"; dòng mốc là tham chiếu với Bảng 2.
 
         **K = 7: gộp theo hình dạng nét viết.** VaDE dùng đủ 7 cụm. Bốn chữ số có hình dạng riêng (0, 1, 6, 2) có
-        cụm gần như thuần (0: 99 %, 1: 99 %, 6: 98 %, 2: 81 %). Ba chữ số còn lại bị dồn vào ba cụm gộp:
+        cụm gần như thuần (0: 99 %, 1: 99 %, 6: 98 %, 2: 81 %). Sáu chữ số còn lại bị dồn vào ba cụm gộp:
         **{3, 5, 8}** trong một cụm lớn nhất (≈ 20.000 ảnh, mỗi chữ số ≈ 1/3: cùng các nét cong khép bên phải),
         **{7, 9}** (56 % / 43 %: cùng nét thẳng xiên phía dưới và nét ngang/vòng phía trên), và **{4, 9}** (71 % / 20 %:
         cùng nét móc trên). Đây đúng là các cặp paper nêu (9 với 4, 3 với 8). ACC Hungarian = ACC nhiều–một = 67,6 %
@@ -328,25 +329,25 @@ def _(mo):
         chứa 6.581/6.958 ảnh 9) và **3 + 5** (56 %/30 %). 6/10 cụm có lớp đa số ≥ 90 %. Lượt **đối chứng cùng AE**
         cho cùng một kiểu lỗi: 1 cũng chiếm hai cụm (1 đứng và 1 nghiêng, ≈ 3.800 ảnh mỗi cụm), các cặp gộp là
         3 + 5 (62 %/30 %), 4 + 9 (74 %/21 %) và 7 + 9 (57 %/41 %). Hai lượt chênh 2,7 điểm ACC Hungarian (77,9 % so với
-        75,2 %) dù ELBO bằng nhau (−90,80), do AE pretrain và trạng thái ngẫu nhiên khác nhau. ACC Hungarian thấp hơn
+        75,2 %) dù ELBO bằng nhau sau khi làm tròn (−90,80), do AE pretrain và trạng thái ngẫu nhiên khác nhau. ACC Hungarian thấp hơn
         hoặc xấp xỉ ACC nhiều–một vì cụm thứ hai của số 1 không được ánh xạ 1–1.
 
         **K = 14: tách thành kiểu viết.** Bốn cụm thừa được dùng để tách **phong cách**, không tạo cụm rác (cả 14 cụm
-        có mẫu, 11/14 cụm có lớp đa số ≥ 90 %). Ảnh trung bình cho thấy: **1 nghiêng** và **1 đứng**; **4 nét
+        có mẫu, 10/14 cụm có lớp đa số ≥ 90 %). Ảnh trung bình cho thấy: **1 nghiêng** và **1 đứng**; **4 nét
         thẳng góc cạnh** và **4 nghiêng mở**; **6 vòng tròn lớn** (cụm này lẫn 32 % số 0 béo) và **6 hẹp**;
         **7 nét mảnh** và **7 nét đậm, gạch ngang dài**. Đáng chú ý, khi có thêm cụm, **9 tách khỏi 7 và 4** thành
         một cụm riêng 98 %: các cặp gộp ở K = 7/10 chủ yếu là hệ quả của thiếu thành phần, không phải biểu diễn
-        không phân biệt được. Chỉ còn ba cụm trộn: 3 + 5 (61 %/29 %), 4 + 9 (59 %/34 %) và 6 + 0 béo (63 %/32 %).
+        không phân biệt được. Ba cụm trộn rõ nhất là 3 + 5 (61 %/29 %), 4 + 9 (59 %/34 %) và 6 + 0 béo (63 %/32 %).
 
         **Độ đo phải chọn đúng.** Hungarian ép ánh xạ 1–1 nên phạt K = 14 (4 cụm thừa không được tính) và
-        chặn trên K = 7 ở 7/10 lớp; trong ba lượt cùng AE, nó cho K = 10 và K = 14 gần bằng nhau (75,2 % và 75,0 %).
+        giới hạn K = 7 ở 7/10 lớp (tối đa 71,48 % số ảnh); trong ba lượt cùng AE, nó cho K = 10 và K = 14 gần bằng nhau (75,2 % và 75,0 %).
         Các độ đo không ép 1–1 (ACC nhiều–một 88,3 %, NMI, ARI) đều tăng đơn điệu theo $K$ trong ba lượt cùng AE,
         phản ánh đúng rằng cụm ở K = 14 thuần hơn. Mốc #7 có NMI/ARI cao hơn K = 14 cùng AE, nên khác biệt giữa
         hai AE ở đây ngang với tác động của $K$ lên NMI/ARI.
 
         **Ý nghĩa và hạn chế.** VaDE không cần biết đúng số lớp để học cấu trúc có nghĩa: $K$ nhỏ cho "siêu lớp"
         theo hình dạng, $K$ lớn cho lớp con theo phong cách viết, khớp với quan sát của paper §4.6. Tuy nhiên
-        **ELBO không chọn được $K$**: ba lượt cùng AE chỉ chênh 0,2 nat/ảnh và ELBO tăng nhẹ theo $K$ (mô hình nhiều
+        **Chưa đủ cơ sở chọn $K$ bằng ELBO**: ba lượt cùng AE chỉ chênh 0,2 nat/ảnh và ELBO tăng nhẹ theo $K$ (mô hình nhiều
         thành phần hơn khớp tốt hơn), nên nếu chưa biết số lớp cần tiêu chí phạt độ phức tạp (BIC trên latent) hoặc prior
         phi tham số (Dirichlet process). Kết quả là **một seed**; mức gộp/tách cụ thể (ví dụ cặp nào gộp ở K = 10) có
         thể thay đổi theo seed, như sai khác giữa các seed ở notebook 01.

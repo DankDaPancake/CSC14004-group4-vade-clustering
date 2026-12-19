@@ -1,95 +1,66 @@
-# CSC14004 — Nhóm 4: Tái hiện và Đánh giá Thực nghiệm Variational Deep Embedding (VaDE)
+# VaDE trên MNIST và Fashion-MNIST · CSC14004, Nhóm 4
 
-Đồ án môn **Khai thác dữ liệu và Ứng dụng (CSC14004)** — Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM.
+Khai thác dữ liệu và Ứng dụng · Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM
 
-- **Bài báo gốc:** Zhuxi Jiang, Yin Zheng, Huachun Tan, Bangsheng Tang, Hanning Zhou, *Variational Deep Embedding: An Unsupervised and Generative Approach to Clustering*, IJCAI 2017 ([PDF trong repo](paper/VaDE_IJCAI2017.pdf) · [IJCAI 2017](https://ijcai.org/proceedings/2017/0273.pdf)).
-- **Yêu cầu đồ án:** [CSC14004 Lab Book — Clustering Paper](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/).
-- **W&B Project công khai:** [`csc14004-group4-vade`](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade)
+**[Báo cáo IEEE](Report.pdf)** · [Bài báo gốc](paper/VaDE_IJCAI2017.pdf) · [Dự án W&B công khai](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade) · [Đề đồ án](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/clustering-paper/)
 
----
+Nhóm tự cài đặt [Variational Deep Embedding của Jiang và cộng sự, IJCAI 2017](https://ijcai.org/proceedings/2017/0273.pdf) bằng PyTorch. Bản huấn luyện của nhóm đạt **82,02% ACC trung bình trên MNIST**. Phép kiểm tra độc lập bằng trọng số tác giả công bố đạt 94,46%. Trên Fashion-MNIST, VaDE đạt 54,31% so với 54,53% của AE+GMM. Xem phân tích theo seed và giới hạn của phép so sánh ở mục IV của báo cáo.
 
-## Thành viên nhóm và phân công
+## Thành viên và phân công
 
-| Vai trò | MSSV | Họ và tên | Phân công chính |
+| Thành viên | MSSV | Công việc phụ trách |
+| --- | --- | --- |
+| Lý Huỳnh Minh Đăng | 24127272 | Giao thức MNIST, môi trường, mô hình VaDE, ELBO, độ phức tạp, kiểm tra checkpoint và notebook 03 |
+| Trần Minh Tiến | 24127130 | Dữ liệu, ACC/NMI/ARI, baseline, W&B, notebook 01, benchmark và phân tích sai lệch |
+| Trương Lê Trung Hiếu | 24127169 | Notebook 02 và 04, phân tích gộp/tách cụm, Fashion-MNIST, phụ trách tổng hợp báo cáo và kiểm tra bản nộp |
+
+## Bốn thực nghiệm
+
+Mở Molab để đọc mã trực tiếp từ nhánh `main`. [Bản xem trước của marimo](https://docs.marimo.io/guides/publishing/github/) sử dụng tệp phiên chạy trong `notebooks/__marimo__/session/` để hiển thị đầu ra. Chạy lại toàn bộ từ thư mục gốc của bản clone để có đủ mã nguồn, cấu hình và dữ liệu. Mỗi liên kết W&B trong bảng dẫn đến một lượt cụ thể. [Danh mục đầy đủ 30 lượt](docs/runs.md) và Phụ lục A của báo cáo cho phép tra theo seed.
+
+| Mã nguồn | Câu hỏi | Molab công khai | W&B theo thực nghiệm |
 | --- | --- | --- | --- |
-| **TV1** | `24127272` | **Lý Huỳnh Minh Đăng** | Chốt giao thức MNIST (`#1`), đặc tả VaDE & ELBO (`#2`), dựng repo & môi trường (`#3`), tự cài đặt mô hình VaDE (`#6`), Notebook 03 — Ablation khởi tạo tâm cụm (`#9`), phần Phương pháp & Độ phức tạp trong báo cáo. |
-| **TV2** | `24127130` | **Trần Minh Tiến** | Data loader MNIST & Fashion-MNIST, bộ độ đo ACC/NMI/ARI & GMM thử (`#4`), helper W&B & notebook marimo mẫu (`#5`), Notebook 01 — Benchmark Bảng 2 & đối chiếu mã tác giả (`#7`), phần Benchmark & Sai lệch tương đối trong báo cáo. |
-| **TV3** | `24127169` | **Trương Lê Trung Hiếu** | Nhận bàn giao nền tảng từ Đăng & Tiến để chạy Notebook 02 — Tái hiện Hình 6 (`#8`) và Notebook 04 — Fashion-MNIST (`#10`); dựng khung IEEE, chủ trì tổng hợp `Report.pdf` (`#11`), xuất bản Molab & nộp Moodle (`#12`). |
+| [01 · MNIST](notebooks/01_mnist_benchmark.py) | Tái hiện Bảng 2 với bốn phương pháp | [Mở 01](https://molab.marimo.io/github/DankDaPancake/CSC14004-group4-vade-clustering/blob/main/notebooks/01_mnist_benchmark.py) | [VaDE 2026](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/im1120jg) · [12 lượt](docs/runs.md#01) |
+| [02 · Số cụm](notebooks/02_mnist_cluster_count.py) | Tái hiện Hình 6 với K bằng 7, 10, 14 | [Mở 02](https://molab.marimo.io/github/DankDaPancake/CSC14004-group4-vade-clustering/blob/main/notebooks/02_mnist_cluster_count.py) | [K=7](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/ypf5xn6r) · [3 lượt và mốc 01](docs/runs.md#02) |
+| [03 · Khởi tạo](notebooks/03_gmm_init_ablation.py) | Giữ tâm GMM hay lấy ngẫu nhiên từ embedding | [Mở 03](https://molab.marimo.io/github/DankDaPancake/CSC14004-group4-vade-clustering/blob/main/notebooks/03_gmm_init_ablation.py) | [Tâm GMM 42](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/ocf144et) · [6 lượt](docs/runs.md#03) |
+| [04 · Fashion-MNIST](notebooks/04_fashion_mnist.py) | Đánh giá trên tập dữ liệu mới | [Mở 04](https://molab.marimo.io/github/DankDaPancake/CSC14004-group4-vade-clustering/blob/main/notebooks/04_fashion_mnist.py) | [VaDE 42](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/wh1okstg) · [9 lượt](docs/runs.md#04) |
 
-Xem chi tiết kế hoạch 4 tuần tại [Ke_hoach_do_an_VaDE.md](Ke_hoach_do_an_VaDE.md), bảng theo dõi công việc tại [Task_va_issue_VaDE.md](Task_va_issue_VaDE.md), và quy trình bàn giao PR/nhánh tại [docs/handoff.md](docs/handoff.md).
+## Chạy lại từ bản clone sạch
 
----
-
-## Cấu trúc thư mục
-
-```text
-CSC14004-group4-vade-clustering/
-├── docs/
-│   ├── handoff.md               # Quy trình Git/PR, định dạng checkpoint & phiếu bàn giao theo chặng
-│   ├── mnist_protocol.md        # Giao thức chạy thử, benchmark 70k ảnh & hợp đồng bàn giao
-│   └── vade_method.md           # Đặc tả kiến trúc VaDE, ELBO dạng đóng, 3 bước huấn luyện & sanity checks
-├── notebooks/                   # Các notebook marimo cho 4 thực nghiệm chính
-├── paper/
-│   └── VaDE_IJCAI2017.pdf       # Bản PDF gốc của bài báo IJCAI 2017
-├── src/
-│   └── vade/                    # Mã nguồn tự cài (data, metrics, models, training)
-├── tests/                       # Unit tests & sanity checks (pytest)
-├── Ke_hoach_do_an_VaDE.md       # Kế hoạch 4 phase và phân công thành viên
-├── Task_va_issue_VaDE.md        # Bảng ánh xạ 12 issue với GitHub Issues
-├── pyproject.toml               # Khai báo phụ thuộc và cấu hình uv
-└── README.md
-```
-
-*(Các thư mục `data/`, `checkpoints/`, `wandb/`, `outputs/` được loại trừ qua `.gitignore`; dữ liệu MNIST và Fashion-MNIST sẽ được tải tự động qua `torchvision` khi chạy.)*
-
----
-
-## Hướng dẫn cài đặt và chạy
-
-Yêu cầu: **Python 3.12** (hỗ trợ `3.10–3.12`) và trình quản lý gói **[uv](https://docs.astral.sh/uv/)**.
-
-### 1. Cài đặt môi trường
-
-- **Máy có GPU NVIDIA (CUDA 12.6 — khuyến nghị, đã kiểm thử trên RTX 3050 Ti 4 GB):**
+Cài [uv](https://docs.astral.sh/uv/) và Git. Dùng Python 3.12 theo `.python-version`. Máy CPU chạy các lệnh sau.
 
 ```bash
-uv sync --extra cu126 --extra dev
+git clone https://github.com/DankDaPancake/CSC14004-group4-vade-clustering.git
+cd CSC14004-group4-vade-clustering
+uv sync --frozen --extra cpu --extra dev
+uv run --no-sync pytest -q
+uv run --no-sync marimo edit notebooks/01_mnist_benchmark.py
 ```
 
-- **Máy chỉ dùng CPU (hoặc macOS):**
+Nếu dùng CUDA 12.6 trên Windows hoặc Linux, thay lệnh đồng bộ bằng `uv sync --frozen --extra cu126 --extra dev`. Chỉ chọn một trong hai cấu hình. Mở từng tệp ở bảng trên và chọn **Run All** hoặc chạy tuần tự bằng lệnh sau.
 
 ```bash
-uv sync --extra cpu --extra dev
+uv run --no-sync python notebooks/01_mnist_benchmark.py
+uv run --no-sync python notebooks/02_mnist_cluster_count.py
+uv run --no-sync python notebooks/03_gmm_init_ablation.py
+uv run --no-sync python notebooks/04_fashion_mnist.py
 ```
 
-### 2. Kiểm tra nhanh môi trường & GPU
+Chế độ mặc định đọc 31 tệp JSON ở [results](results), tính lại bảng và dựng hình. Notebook 01 có thể khởi động huấn luyện nếu thiếu kết quả. Notebook 02, 03 và 04 đọc kết quả do các module Python tạo. Lượt K=10 gốc trong 02 dùng lại checkpoint của 01, phiên bản `mnist_vade_k10_seed2026_full:v0`. Lượt K=10 huấn luyện chung AE với K=7,14 là đối chứng riêng. Không cần API key để xem kết quả lưu sẵn.
 
-```bash
-uv run python -c "import torch, torchvision, sklearn, scipy, marimo, wandb; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available())"
-```
+**[Hướng dẫn huấn luyện từ đầu và tái tạo báo cáo](report/README.md)** gồm chế độ thử nhanh, cấu hình đầy đủ, kiểm tra trọng số công bố và cách tách kết quả mới. Notebook 00 chỉ là mẫu thử hạ tầng.
 
-### 3. Chạy kiểm thử và mở notebook marimo
+## Dữ liệu
 
-```bash
-# Chạy unit tests
-uv run pytest
+| Tập | Phiên bản và nguồn | Chuẩn bị |
+| --- | --- | --- |
+| [MNIST](https://yann.lecun.com/exdb/mnist/) | Bản IDX chuẩn 60.000 + 10.000 ảnh, [nguồn tải OSSCI](https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz) | Chữ số 0–9 |
+| [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) | Bản IDX gốc của Zalando, 2017, 60.000 + 10.000 ảnh | Mười lớp thời trang |
 
-# Mở notebook marimo ở chế độ tương tác
-uv run marimo edit notebooks/01_mnist_benchmark.py
+[Loader](src/vade/data.py) dùng `torchvision` theo [uv.lock](uv.lock) để tải dữ liệu khi cần vào `data/`. Cả hai tập đều nối train rồi test, chia 255 và trải phẳng ảnh xám 28×28. Nhãn chỉ dùng khi đánh giá. [SHA-256 của tám tệp tải về](docs/data.sha256). Không cần đưa dữ liệu hoặc checkpoint lớn vào Git.
 
-# Hoặc chạy toàn bộ notebook như script
-uv run python notebooks/01_mnist_benchmark.py
-```
+## Tài liệu kỹ thuật
 
----
-
-## Bảng ánh xạ thực nghiệm (Notebook ↔ Molab ↔ W&B)
-
-| # | Notebook marimo | Thực nghiệm | Phụ trách | Molab công khai | W&B Run / Group | Trạng thái |
-| --- | --- | --- | --- | --- | --- | --- |
-| 01 | `notebooks/01_mnist_benchmark.py` | Tái hiện Bảng 2 trên MNIST (`K=10`) | Tiến (`24127130`) | *(Chờ `#12`)* | [Tag `table2`](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade) (12 run, link từng run trong notebook) | Xong (3 seed). VaDE `K=10`: Artifact `mnist_vade_k10_seed{42,123,2026}_full`, alias `best` = seed 2026 |
-
-**Mốc `K=10` cho `#8`:** tải checkpoint VaDE bằng `download_checkpoint_artifact("tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/mnist_vade_k10_seed2026_full:best")` (trong `vade.tracking`) rồi nạp bằng `vade.training.load_vade_checkpoint(path)`. Kết quả từng seed nằm ở `results/01_mnist_benchmark/full/`.
-| 02 | `notebooks/02_mnist_cluster_count.py` | Tái hiện Hình 6 trên MNIST (`K=7, 10, 14`) | Hiếu (`24127169`) | *(Chờ `#12`)* | [K=7](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/ypf5xn6r) · [K=10](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/evl5ma8n) · [K=14](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/p1p89hjr) (tag `cluster-count`) | Xong (seed 2026). Mốc `K=10` nạp từ Artifact `mnist_vade_k10_seed2026_full:best` của `#7`; `K=7, 14` và một lượt `K=10` đối chứng huấn luyện chung AE. Lệnh chạy trong notebook; kết quả ở `results/02_mnist_cluster_count/full/` |
-| 03 | `notebooks/03_gmm_init_ablation.py` | Ablation khởi tạo tâm cụm GMM vs ngẫu nhiên | Đăng (`24127272`) | *(Chờ `#12`)* | [6 run theo seed](docs/gmm_init_ablation.md#kết-quả-full) | Xong (3 seed, 2 nhánh) |
-| 04 | `notebooks/04_fashion_mnist.py` | Đánh giá dữ liệu mới Fashion-MNIST (`K=10`) | Hiếu (`24127169`) | *(Chờ `#12`)* | VaDE [s42](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/wh1okstg) · [s123](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/92mp94pg) · [s2026](https://forge.coreweave.com/wandb/tmtien2418-i-h-c-qu-c-gia-tp-hcm/csc14004-group4-vade/runs/7zenavsn) (tag `fashion-mnist`, 9 run, link từng run trong notebook) | Xong (3 seed, VaDE / AE+GMM / GMM). Kết quả ở `results/04_fashion_mnist/full/` |
+- [Đặc tả mô hình](docs/vade_method.md), [giao thức MNIST](docs/mnist_protocol.md), [cài đặt](src/vade), [kiểm thử](tests).
+- [Ablation theo cặp](docs/gmm_init_ablation.md), [mã đối chiếu checkpoint tác giả](scripts/check_author_weights.py), [mã LaTeX](report/main.tex).
+- [Phân công và tiến độ](Task_va_issue_VaDE.md), [kiểm tra trước khi nộp và tập vấn đáp](docs/final-handoff.md).

@@ -1,0 +1,38 @@
+\section{Phân tích phê bình}
+\subsection{Những điểm mạnh có thể kiểm chứng}
+\textbf{Tín hiệu phân cụm tác động đến biểu diễn.}
+Trong \eqref{eq:vade-gaussian-kl}, dịch chuyển trung bình hậu nghiệm ra xa tâm làm tăng chi phí theo nghịch đảo phương sai. Đạo hàm của chi phí này đi qua bộ mã hóa. Do đó, khác với một AE đã đóng băng, VaDE có cơ chế điều chỉnh biểu diễn sau khi nhìn thấy cấu trúc hỗn hợp. Việc VaDE cải thiện đồng thời ba độ đo so với AE+GMM ở từng seed trên MNIST phù hợp với cơ chế này. So sánh trên Fashion-MNIST đồng thời chỉ ra giới hạn của lợi thế đó.
+
+\textbf{Một mô hình cho cả gán cụm và sinh dữ liệu.}
+Biểu thức \eqref{eq:vade-joint} cho phép cố định $c$ rồi lấy mẫu nhiều $\mathbf z$ và giải mã. Đây là cách khảo sát mô hình đã học những biến thể nào trong một cụm. Với DEC, muốn sinh lại ảnh sau tối ưu cụm thì cần thêm một cơ chế giải mã phù hợp với biểu diễn mới. Ưu điểm của VaDE ở đây là khả năng đặt câu hỏi về phân phối có điều kiện. Các lưới ảnh trong báo cáo là ảnh quan sát, nên không cung cấp bằng chứng trực tiếp về độ chân thực của ảnh sinh.
+
+\textbf{Có thể kiểm tra cấu trúc ngoài một con số ACC.}
+Trách nhiệm mềm cho phép xếp hạng ảnh ngay trong từng cụm. Ghép ảnh đại diện với tần suất nhãn cho thấy khác biệt giữa lõi cụm và toàn cụm. Trong thí nghiệm thay đổi $K$, nhóm nhận diện được cả các cụm gần thuần của số 1 và cụm có nhiều chữ số cùng xuất hiện. Ngoài ra, khi đã học được mô hình, có thể gán một ảnh mới bằng một lần chạy bộ mã hóa và tính mật độ ở $K$ thành phần. Ta không phải khớp lại hỗn hợp cho từng ảnh.
+
+\subsection{Giả định, điểm yếu và rủi ro diễn giải}
+\textbf{Số thành phần và hình dạng cụm.}
+Mỗi thành phần được mô tả bằng một Gaussian đường chéo trong không gian ẩn. Bộ mã hóa phi tuyến có thể biến đổi hình học của dữ liệu, song việc một lớp có nhiều kiểu viết vẫn tạo động lực dùng nhiều thành phần. Khi số thành phần được ấn định bằng số lớp thật, ta đã mượn một phần thông tin về cấu trúc đích. Trong một kho ảnh chưa được phân loại, con số này thường chưa biết. Kết quả ở $K=14$ cho thấy chọn $K$ theo độ thuần có thể khuyến khích chia nhỏ quá mức.
+
+\textbf{Mục tiêu sinh và cấu trúc ngữ nghĩa.}
+Mô hình Bernoulli có diễn giải trực tiếp cho pixel nhị phân. Với mức xám, dùng giá trị chuẩn hóa làm đích mềm cho phép tối ưu ổn định nhưng không tạo ra một mật độ liên tục đã chuẩn hóa trên mức xám. Ràng buộc độc lập pixel có điều kiện cũng đẩy trách nhiệm mô tả các tương quan không gian sang vector ẩn. Chi tiết hình học có diện tích lớn có thể chi phối mất mát. Kết quả áo và giày dép trên Fashion-MNIST cho thấy trường hợp cần kiểm tra giả thuyết này. Không nên dùng độ lớn ELBO tuyệt đối giữa hai tập để kết luận tập nào được phân cụm tốt hơn.
+
+\textbf{Nhạy với trạng thái khởi đầu.}
+Bài báo ghi nhận việc tiền huấn luyện giúp tránh một số nghiệm xấu. Phép thử thay tâm cho thấy ngay khi có AE, trạng thái hỗn hợp ban đầu vẫn ảnh hưởng đến nghiệm sau tối ưu. Các nhánh đều dùng đủ mười thành phần mà ACC vẫn chênh đáng kể. Kiểm tra số cụm có mẫu chỉ phát hiện dạng suy biến rõ nhất. Một cụm rất nhỏ hoặc hai cụm có cùng ý nghĩa vẫn có thể vượt qua kiểm tra này.
+
+\textbf{Giới hạn bằng chứng.}
+MNIST và Fashion-MNIST đều có ảnh nhỏ, căn giữa và số lớp gần cân bằng. Giao thức đánh giá có nhãn thuận tiện để so sánh nhưng không đại diện cho tình huống hiếm lớp hoặc dữ liệu ngoài phân phối. Số lần lặp ít, riêng phép thử thay đổi $K$ chỉ có một seed. Nhóm chưa tách được mọi ảnh hưởng từ thiết bị, phiên bản thư viện và khởi tạo. Ngoài ra, thời gian ghi cho AE+GMM có thể chỉ gồm bước khớp GMM sau khi đã có AE. Dùng trực tiếp thời gian này để so với cả quá trình học VaDE sẽ đánh giá thấp chi phí của đường cơ sở.
+
+\subsection{Hướng kiểm tra tiếp theo}
+\textbf{Chọn số cụm không cần nhãn.}
+Có thể quét một miền $K$ quanh giá trị dự kiến, huấn luyện nhiều seed trên các mẫu con và so phân hoạch trên cùng tập ảnh tham chiếu. ARI giữa hai lần dự đoán khi đó đo độ ổn định mà không cần nhãn lớp. Kết hợp với tỷ lệ cụm quá nhỏ và ELBO trên tập giữ lại sẽ giúp nhận ra trường hợp phân hoạch rất ổn định chỉ vì mô hình gán hầu hết ảnh vào một cụm. Cần khóa quy tắc chọn $K$ trước khi mở nhãn để chấm lần cuối.
+
+\textbf{Thử mô hình quan sát và kiến trúc phù hợp với ảnh.}
+Một thiết kế hai nhân tố có thể so sánh mạng kết nối đầy đủ với mạng tích chập và so sánh đầu ra Bernoulli với phân phối phù hợp cường độ liên tục. Giữ nguyên số chiều ẩn, seed và ngân sách cập nhật, đồng thời báo số tham số ở từng điều kiện. Nếu kiến trúc mới giảm tỷ lệ gộp ba lớp áo trên nhiều seed mà không làm tăng việc chia nhỏ lớp túi, đó là bằng chứng cụ thể hơn việc chỉ báo ELBO tăng.
+
+\textbf{Tách hiệu ứng khởi tạo khỏi ngân sách.}
+Một phép thử tiếp theo có thể lưu cố định AE và so sánh tâm GMM, tâm ngẫu nhiên cùng phương sai cũ và tâm ngẫu nhiên với phương sai được ước lượng lại. Đánh giá ở nhiều mốc epoch sẽ cho biết lợi thế là tốc độ hội tụ hay chất lượng nghiệm cuối. Có thể thêm nhánh dùng \eqref{eq:optimal} để kiểm tra ảnh hưởng của nhiễu trong trách nhiệm. Các phương án này là đề xuất, chưa nằm trong kết quả đã đo.
+
+\section{Kết luận}
+Nhóm tái hiện được thứ hạng của bốn phương pháp trên MNIST và xu hướng gộp, tách cụm khi thay đổi $K$. Bản tự học đạt ACC trung bình $82{,}02\%$, còn phép suy luận với trọng số công bố đạt $94{,}46\%$. Kết quả thứ hai là một mốc kiểm tra độc lập cho quá trình chấm. Để thu hẹp sai lệch khi học từ đầu, hai yếu tố đáng ưu tiên kiểm tra là chất lượng AE và ngân sách tối ưu.
+
+Trong ba cặp khởi tạo, giữ tâm GMM cho kết quả tốt hơn thay bằng tâm ngẫu nhiên. Tuy nhiên, trên Fashion-MNIST, VaDE không còn cải thiện ACC trung bình so với AE+GMM dù NMI cao hơn. Cùng với các trường hợp một lớp chiếm nhiều cụm, kết quả cho thấy cần chọn độ đo phù hợp với mục đích sử dụng. Nếu mỗi cụm cần gắn đúng một tên lớp, ghép một--một là phép thử trực tiếp. Nếu mục tiêu là tìm các nhóm con tương đồng, nên đọc thêm phân bố nhãn, độ thuần và độ ổn định giữa các lần học.

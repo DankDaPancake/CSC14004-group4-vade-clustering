@@ -1,0 +1,76 @@
+\subsection{Cách hiểu cận dưới và giới hạn của phép xấp xỉ}
+Một cách nhìn trực tiếp về ELBO là xét phần chênh giữa log xác suất biên và cận dưới. Theo quy tắc Bayes, khi các phân phối có cùng miền hỗ trợ,
+\begin{equation}
+\log p_\theta(\mathbf x)-\mathcal L(\mathbf x)
+=\operatorname{KL}\big(q\|p_\theta(\mathbf z,c\mid\mathbf x)\big)\geq 0.
+\label{eq:gap}
+\end{equation}
+Vế phải của \eqref{eq:gap} bằng không nếu phân phối xấp xỉ trùng hậu nghiệm thật hầu khắp nơi. Tăng ELBO có thể cải thiện mô hình sinh, thu hẹp sai số suy luận, hoặc làm cả hai. Trong đẳng thức này không có nhãn thật nên không có đảm bảo rằng ELBO tăng thì độ chính xác phân cụm cũng tăng.
+
+Một điểm tinh tế nằm ở việc thay $q(c\mid\mathbf x)$ bằng trách nhiệm tại một mẫu ẩn. Nếu giữ cố định $q_\phi(\mathbf z\mid\mathbf x)$, các $\mathcal D_c$ trong \eqref{eq:vade-kl} là những số đã biết. Cực tiểu hóa vế phải theo $\gamma$ với ràng buộc tổng bằng một cho nghiệm
+\begin{equation}
+\gamma_c^\star=
+\frac{\pi_c\exp(-\mathcal D_c)}
+{\sum_{k=1}^{K}\pi_k\exp(-\mathcal D_k)}.
+\label{eq:optimal}
+\end{equation}
+Thật vậy, đạo hàm theo $\gamma_c$ sau khi thêm nhân tử Lagrange $\lambda$ bằng $\mathcal D_c+\log(\gamma_c/\pi_c)+1+\lambda$. Cho đạo hàm bằng không rồi chuẩn hóa thu được \eqref{eq:optimal}. Nghiệm này phụ thuộc cả trung bình lẫn phương sai của hậu nghiệm. Trong khi đó, \eqref{eq:vade-responsibility} thay đổi theo mẫu $\mathbf z$. Một phân phối cố định theo ảnh không thể đồng thời khớp các trách nhiệm khác nhau tại mọi $\mathbf z$.
+
+Vì thế, nhóm thực hiện quy tắc lấy mẫu của bài báo và dùng tên ELBO cho đại lượng ước lượng được ghi trong nhật ký. Đẳng thức \eqref{eq:gap} áp dụng cho kỳ vọng với phân phối biến phân xác định. Giá trị từ một lượt lấy mẫu không phải một bảo đảm cận dưới riêng cho từng ảnh. Việc cố định nguồn nhiễu ở bước đánh giá giúp so các epoch của cùng một lượt chạy dưới cùng điều kiện.
+
+\section{Thiết kế đánh giá}
+\subsection{Dữ liệu và đơn vị so sánh}
+MNIST gồm ảnh chữ số viết tay từ 0 đến 9 \cite{lecun1998}. Fashion-MNIST gồm ảnh của mười loại sản phẩm \cite{xiao2017}. Mỗi tập có 60.000 ảnh huấn luyện và 10.000 ảnh kiểm tra. Nhóm nối hai phần theo thứ tự đó, chia cường độ pixel cho 255 và làm phẳng ảnh $28\times28$ thành 784 chiều. Thứ tự nối phải nhất quán vì mỗi hình minh họa được dựng từ chỉ số ảnh trong mảng đã nối.
+
+Bài toán là phân cụm toàn bộ tập đã quan sát theo giao thức của bài báo. Nhãn không đi vào bộ tạo batch huấn luyện. Sau khi chốt mô hình, nhóm đo mức khớp giữa phân hoạch và nhãn trên chính 70.000 ảnh đó. Kết quả không đo khả năng phân loại ảnh chưa thấy. Trên Fashion-MNIST, nhóm học lại toàn bộ trọng số với cùng cấu hình để kiểm tra khả năng áp dụng quy trình sang miền mới.
+
+Bảng~\ref{tab:design} cho biết đơn vị đối chiếu của từng thí nghiệm. Các phép thử nhiều lần dùng hạt giống ngẫu nhiên (seed) 42, 123 và 2026. Trung bình và độ lệch chuẩn mẫu dùng ba giá trị, với mẫu số hai khi tính phương sai. Với phép so sánh theo cặp, nhóm lấy hiệu trong từng seed trước khi tổng hợp. Ba lần lặp chỉ cho phép mô tả độ biến thiên quan sát được. Chúng chưa đủ để kết luận về ý nghĩa thống kê trên tập hợp mọi lần khởi tạo.
+
+\begin{table}[!t]
+\centering
+\caption{Thiết kế bốn thực nghiệm. Một lượt là một kết quả mô hình với một cấu hình và một seed.}
+\label{tab:design}
+\footnotesize
+\begin{tabular}{@{}lp{.52\columnwidth}r@{}}
+\hline
+Notebook & So sánh & Lượt mới\\ \hline
+01 & Bốn phương pháp, MNIST, ba seed & 12\\
+02 & Ba giá trị $K$, một AE, seed 2026 & 3\\
+03 & Hai kiểu tâm, ba cặp trên MNIST & 6\\
+04 & Ba phương pháp, Fashion-MNIST & 9\\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Độ đo và cách xử lý hoán vị nhãn}
+Gọi $n_{ij}$ là số ảnh được gán vào cụm $i$ và có nhãn thật $j$. Ký hiệu $a_i=\sum_j n_{ij}$, $b_j=\sum_i n_{ij}$ là hai tổng biên. Việc đổi tên hai cụm không làm thay đổi chất lượng phân hoạch. Nhóm chọn phép ghép một--một có tổng số mẫu khớp lớn nhất bằng thuật toán Hungarian \cite{munkres1957}. Gọi $\mathcal M$ là tập các phép ghép giữa cụm và lớp, mỗi chỉ số xuất hiện tối đa một lần. Độ chính xác phân cụm (ACC) được tính bằng
+\begin{equation}
+\mathrm{ACC}=\frac{1}{N}\max_{M\in\mathcal M}
+                    \sum_{(i,j)\in M} n_{ij}.
+\label{eq:acc}
+\end{equation}
+Khi số cụm và số lớp khác nhau, các hàng hoặc cột không ghép được không đóng góp vào tử số. Để thấy tác động của ràng buộc này, nhóm còn tính độ chính xác nhiều--một, tức độ thuần cụm có trọng số,
+\begin{equation}
+\mathrm{ACC}_{\mathrm{đa}}=\frac{1}{N}\sum_i\max_j n_{ij}.
+\label{eq:purity}
+\end{equation}
+Mỗi hàng có thể tự chọn nhãn tốt nhất nên \eqref{eq:purity} luôn ít nhất bằng \eqref{eq:acc}. Nếu mỗi ảnh là một cụm riêng, độ thuần đạt một. Vì thế nhóm không dùng độ thuần để tự động chọn số cụm.
+
+Thông tin tương hỗ chuẩn hóa (NMI) xét lượng thông tin mà phân hoạch cụm $U$ cung cấp về phân hoạch nhãn $V$. Với $H$ là entropy Shannon tính từ tần suất thực nghiệm và bỏ qua ô có số đếm bằng không,
+\begin{align}
+I(U;V)&=\sum_{i,j:n_{ij}>0}\frac{n_{ij}}{N}
+                \log\frac{Nn_{ij}}{a_i b_j},\label{eq:mi}\\
+\mathrm{NMI}&=\frac{2I(U;V)}{H(U)+H(V)}.\label{eq:nmi}
+\end{align}
+Ví dụ, hai cụm đều chỉ chứa chữ số 1 vẫn cung cấp thông tin về nhãn theo \eqref{eq:mi}. Việc tách thành hai cụm làm tăng $H(U)$ trong \eqref{eq:nmi} nên vẫn có thể giảm NMI.
+
+Chỉ số Rand hiệu chỉnh (ARI) \cite{hubert1985} đếm cặp ảnh và trừ mức trùng hợp kỳ vọng khi giữ nguyên kích thước các nhóm. Đặt $S=\sum_{ij}\binom{n_{ij}}{2}$, $A=\sum_i\binom{a_i}{2}$, $B'=\sum_j\binom{b_j}{2}$ và $E=AB'/\binom{N}{2}$. Khi đó
+\begin{equation}
+\mathrm{ARI}=\frac{S-E}{(A+B')/2-E}.
+\label{eq:ari}
+\end{equation}
+Tách một lớp lớn thành hai phần làm mất nhiều cặp cùng lớp trong $S$. Ngược lại, gộp hai lớp làm tăng $A$ mà không tăng tương ứng số cặp đúng. Cơ chế này giải thích vì sao \eqref{eq:ari} nhạy với cả hai dạng lỗi. Cả ba độ đo chính đều bất biến với hoán vị tên cụm.
+
+\subsection{Đối chứng và kiểm soát sai số}
+GMM trực tiếp dùng hiệp phương sai đường chéo với ba lần khởi tạo trên pixel. AE+GMM dùng biểu diễn từ chính AE tiền huấn luyện cho VaDE của seed tương ứng. VAE+GMM dùng trung bình hậu nghiệm của VAE có tiên nghiệm chuẩn đơn, học trong 50 epoch với Adam ở tốc độ $10^{-3}$. Hai phương pháp trên biểu diễn ẩn đều thử 20 khởi tạo GMM. Số lần này là các lần khớp EM nội bộ, khác với số lần huấn luyện lại cả mạng.
+
+Nhóm kiểm tra các xác suất cụm cộng thành một, kiểm tra tính hữu hạn của mất mát, và thử nạp lại trạng thái đã lưu. Với thực nghiệm 02, nhóm dựng lại ma trận đếm từ chỉ số dự đoán và nhãn theo thứ tự ảnh. Với thực nghiệm 03, hai nhánh phải chia sẻ cùng dấu kiểm tra tệp AE và trạng thái ban đầu ngoài tâm. Những kiểm tra này giúp nhận diện trường hợp tệp mang đúng tên seed nhưng trỏ tới bộ ảnh hoặc trạng thái khác.

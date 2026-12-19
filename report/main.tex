@@ -1,0 +1,35 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\usepackage{amsmath,amssymb,graphicx,tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Tái hiện và đánh giá Variational Deep Embedding},pdfauthor={CSC14004 - Nhóm 4}}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\pp}{điểm phần trăm}
+\newcommand{\figdata}[1]{\includegraphics[width=.90\linewidth]{report/figures/#1.pdf}}
+\begin{document}
+\title{Tái hiện và đánh giá Variational Deep Embedding\\trên MNIST và Fashion-MNIST}
+\author{\IEEEauthorblockN{Lý Huỳnh Minh Đăng (24127272) \quad Trần Minh Tiến (24127130) \quad Trương Lê Trung Hiếu (24127169)}
+\IEEEauthorblockA{Nhóm 4, CSC14004 --- Khai thác dữ liệu và Ứng dụng\\
+Khoa Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM}}
+\maketitle
+\input{report/sections/intro}
+\input{report/sections/vade_method}
+\input{report/sections/protocol}
+\input{report/sections/benchmark}
+\input{report/sections/clusters}
+\input{report/sections/vade_ablation}
+\input{report/sections/fashion}
+\input{report/sections/discussion}
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{report/vade_references}
+\newpage
+\renewcommand{\appendixname}{Phụ lục}
+\input{report/sections/appendix}
+\end{document}
