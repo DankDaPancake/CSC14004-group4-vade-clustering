@@ -54,7 +54,7 @@ Chế độ mặc định đọc 31 tệp JSON ở [results](results), tính l�
 
 | Tập | Phiên bản và nguồn | Chuẩn bị |
 | --- | --- | --- |
-| [MNIST](https://yann.lecun.com/exdb/mnist/) | Bản IDX chuẩn 60.000 + 10.000 ảnh, [nguồn tải OSSCI](https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz) | Chữ số 0–9 |
+| [MNIST](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.MNIST.html) | Bản IDX chuẩn 60.000 + 10.000 ảnh, [nguồn tải OSSCI](https://ossci-datasets.s3.amazonaws.com/mnist/train-images-idx3-ubyte.gz) | Chữ số 0–9 |
 | [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) | Bản IDX gốc của Zalando, 2017, 60.000 + 10.000 ảnh | Mười lớp thời trang |
 
 [Loader](src/vade/data.py) dùng `torchvision` theo [uv.lock](uv.lock) để tải dữ liệu khi cần vào `data/`. Cả hai tập đều nối train rồi test, chia 255 và trải phẳng ảnh xám 28×28. Nhãn chỉ dùng khi đánh giá. [SHA-256 của tám tệp tải về](docs/data.sha256). Không cần đưa dữ liệu hoặc checkpoint lớn vào Git.

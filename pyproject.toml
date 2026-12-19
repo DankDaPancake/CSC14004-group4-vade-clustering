@@ -70,3 +70,8 @@ pythonpath = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+# marimo renders a cell's final figure expression. Inline noqa comments can
+# prevent Molab from matching that cell to its exported session.
+"notebooks/0[234]_*.py" = ["B018"]

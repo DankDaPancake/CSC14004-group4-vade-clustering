@@ -208,7 +208,7 @@ def _(control, mo, np, panels, plt):
         _ax.set(xticks=range(10), yticks=range(len(_keep)), yticklabels=[f"C{c}" for c in _keep],
                 xlabel="Chữ số thật", title=f"{_k}: tỉ lệ chữ số trong mỗi cụm (%)")
     _fig.tight_layout()
-    _fig  # noqa: B018
+    _fig
 
 
 @app.cell
@@ -277,7 +277,7 @@ def _(images, labels, mo, np, plt, runs):
                 _ax.set_title(f"chữ số {_d} trong C{_c}\n(n={_mask.sum()})", fontsize=8)
     _fig.suptitle("K = 14: ảnh trung bình của cùng một chữ số ở các cụm khác nhau (các kiểu viết)", fontsize=10)
     _fig.tight_layout()
-    _fig  # noqa: B018
+    _fig
 
 
 @app.cell
@@ -294,7 +294,7 @@ def _(mo, np, plt, runs):
     for _ax in _axes:
         _ax.legend()
     _fig.tight_layout()
-    _fig  # noqa: B018
+    _fig
 
 
 @app.cell

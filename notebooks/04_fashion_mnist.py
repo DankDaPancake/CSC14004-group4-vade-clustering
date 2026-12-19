@@ -252,7 +252,7 @@ def _(mo, plt, results, seeds):
     for _ax in _axes:
         _ax.legend()
     _fig.tight_layout()
-    _fig  # noqa: B018
+    _fig
 
 
 @app.cell
