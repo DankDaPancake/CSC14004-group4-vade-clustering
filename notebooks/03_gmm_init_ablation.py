@@ -149,7 +149,7 @@ def _(mo, pairs, plt):
             _axis.set(title=f"Seed {_seed} · {_metric}", xlabel="Epoch", ylabel=_metric)
             _axis.legend()
     fig.tight_layout()
-    fig  # noqa: B018
+    fig
 
 
 @app.cell
